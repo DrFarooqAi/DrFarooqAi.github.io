@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GreenLight PreAuth AI Agent · Dr Muhammad Farooq</title>
+<meta name="description" content="GreenLight PreAuth AI Agent — prepares physiotherapy pre-authorization requests before they reach the insurer. By Dr Muhammad Farooq.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #05070B;
+  --bg2: #0B0F1A;
+  --white: #F5F7FA;
+  --muted: #B8C2D6;
+  --green: #39FF88;
+  --purple: #7C5CFF;
+  --lime: #E8FF3A;
+  --cyan: #2EF2FF;
+  --blue: #3BA4FF;
+  --ink: #0B0E00;
+}
+
+body { font-family: 'Inter', Arial, sans-serif; color: var(--white); }
+
+section {
+  padding: 128px;
+  background: linear-gradient(135deg, #05070B 0%, #0E1324 100%);
+  color: var(--white);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+section.alt { background: linear-gradient(135deg, #0B0F1A 0%, #05070B 100%); }
+section.dark { background: linear-gradient(135deg, #04060A 0%, #101730 100%); }
+section.teal { background: linear-gradient(135deg, #070A14 0%, #1B1347 100%); }
+
+/* light streaks, like stage lighting */
+.streaks { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; opacity: 0.35;
+  background: repeating-linear-gradient(110deg, rgba(255, 190, 70, 0) 0px, rgba(255, 190, 70, 0) 46px, rgba(255, 190, 70, 0.55) 48px, rgba(255, 190, 70, 0) 50px); }
+
+/* type */
+.eyebrow { font-size: 24px; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; color: var(--green); margin: 0 0 20px; }
+.teal .eyebrow { color: var(--lime); }
+h1, h2 { font-family: 'Inter', Arial, sans-serif; font-weight: 800; margin: 0; color: var(--white); letter-spacing: -0.02em; }
+h2 { font-size: 72px; line-height: 1.08; max-width: 1560px; text-shadow: 0 0 28px rgba(255, 255, 255, 0.22); }
+h2.big { font-size: 88px; line-height: 1.06; }
+h3 { font-family: 'Inter', Arial, sans-serif; font-size: 36px; font-weight: 800; line-height: 1.2; margin: 0 0 12px; color: var(--white); }
+p { font-size: 32px; line-height: 1.4; margin: 0; }
+.lede { color: var(--muted); max-width: 1320px; margin-top: 32px; }
+
+/* cover */
+.bar { position: absolute; left: 0; top: 0; width: 16px; height: 1080px; background: linear-gradient(180deg, #39FF88 0%, #7C5CFF 50%, #E8FF3A 100%); }
+.title { font-size: 200px; line-height: 1; margin-top: 32px; text-shadow: 0 0 48px rgba(255, 255, 255, 0.25); }
+.greentext { color: var(--green); text-shadow: 0 0 48px rgba(57, 255, 136, 0.6); }
+.goldtext { color: var(--lime); text-shadow: 0 0 48px rgba(232, 255, 58, 0.65); }
+.subtitle { font-size: 64px; font-weight: 800; color: var(--white); margin-top: 24px; letter-spacing: -0.01em; }
+.spacer { flex: 1; }
+.name { font-size: 36px; font-weight: 800; color: var(--white); }
+.creds { font-size: 24px; color: var(--muted); margin-top: 8px; }
+
+/* neon tiles: every card style shares these four colour variants */
+.g { background: linear-gradient(135deg, #03120A 0%, #0E6B33 100%); border: 3px solid var(--green); box-shadow: 0 0 40px rgba(57, 255, 136, 0.45); }
+.p { background: linear-gradient(135deg, #07051A 0%, #4B2FD6 100%); border: 3px solid var(--purple); box-shadow: 0 0 40px rgba(124, 92, 255, 0.5); }
+.c { background: linear-gradient(135deg, #02141A 0%, #00798A 100%); border: 3px solid var(--cyan); box-shadow: 0 0 40px rgba(46, 242, 255, 0.45); }
+.l { background: linear-gradient(135deg, #B9D600 0%, #F1FF6B 100%); border: 3px solid #F7FF9C; box-shadow: 0 0 48px rgba(232, 255, 58, 0.6); }
+
+/* cards */
+.row { display: flex; gap: 32px; margin-top: 64px; }
+.card { flex: 1; border-radius: 28px; padding: 40px; box-sizing: border-box; }
+.card .ct { font-size: 28px; color: var(--white); }
+.foot { font-size: 28px; color: var(--muted); margin-top: auto; }
+.foot b { color: var(--green); }
+
+/* two lists */
+.cols { display: flex; gap: 48px; margin-top: 64px; }
+.col { flex: 1; }
+.col h3 { margin-bottom: 20px; }
+.col ul { margin: 0; padding-left: 36px; font-size: 32px; line-height: 1.4; color: var(--muted); }
+.col li { margin-bottom: 16px; }
+.col.left h3 { color: var(--purple); }
+.col.right h3 { color: var(--green); }
+.divider { width: 3px; background: linear-gradient(180deg, #7C5CFF 0%, #39FF88 100%); }
+
+/* statement slide */
+.outcomes { display: flex; gap: 32px; margin-top: 72px; }
+.outcome { flex: 1; border-radius: 28px; padding: 36px 40px; }
+.outcome .ot { font-size: 36px; font-weight: 800; color: var(--white); }
+
+/* steps */
+.num { font-size: 72px; font-weight: 800; line-height: 1; color: var(--white); margin-bottom: 16px; }
+
+/* adaptive loop */
+.loop { display: flex; align-items: center; gap: 32px; margin-top: 80px; }
+.node { border-radius: 999px; padding: 24px 56px; }
+.node .nt { font-size: 36px; font-weight: 800; color: var(--white); white-space: nowrap; }
+.arrow { width: 72px; height: 36px; background: var(--white); box-shadow: 0 0 24px rgba(255, 255, 255, 0.6); }
+.govern { font-size: 28px; color: var(--muted); margin-top: auto; }
+
+/* safe grid */
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 56px; }
+.pcard { display: flex; gap: 32px; align-items: flex-start; border-radius: 28px; padding: 40px; }
+.pcard x-icon { width: 56px; height: 56px; color: var(--white); }
+.pcard .ct { font-size: 28px; color: var(--white); }
+.pcard h3 { margin-bottom: 8px; }
+
+/* prototype */
+.shot { width: 1300px; height: 580px; object-fit: contain; border-radius: 24px; border: 3px solid var(--cyan); background: #F7FBFA; margin-top: 40px; align-self: center; box-shadow: 0 0 60px rgba(46, 242, 255, 0.45); }
+.caption { font-size: 24px; color: var(--muted); margin-top: 24px; align-self: center; }
+
+/* impact */
+.panel { flex: 1; border-radius: 28px; padding: 40px; }
+.panel ul { margin: 0; padding-left: 36px; font-size: 28px; line-height: 1.45; color: var(--white); }
+.panel li { margin-bottom: 8px; }
+.panel .ct { font-size: 28px; color: var(--white); margin-bottom: 16px; }
+.kpis { display: flex; gap: 16px; margin-top: auto; align-items: center; }
+.kpis .kl { font-size: 24px; font-weight: 800; color: var(--lime); letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap; }
+.kpi { border: 2px solid var(--cyan); border-radius: 999px; padding: 12px 28px; box-shadow: 0 0 20px rgba(46, 242, 255, 0.35); }
+.kpi .kt { font-size: 24px; font-weight: 600; color: var(--white); white-space: nowrap; }
+
+/* roadmap */
+.stages { display: flex; gap: 24px; margin-top: 64px; }
+.stage { flex: 1; border-radius: 28px; padding: 36px; box-sizing: border-box; }
+.stage .sn { font-size: 56px; font-weight: 800; line-height: 1; color: var(--white); margin-bottom: 16px; }
+.stage .ct { font-size: 26px; color: var(--white); }
+.tag { display: flex; gap: 10px; align-items: center; margin-top: 20px; }
+.tag x-icon { width: 32px; height: 32px; color: var(--ink); }
+.tag .tt { font-size: 24px; font-weight: 800; color: var(--ink); }
+.close { font-size: 52px; font-weight: 800; line-height: 1.1; color: var(--white); margin-top: auto; }
+
+/* dark text on lime tiles (kept last so it wins) */
+.card.l .ct, .pcard.l .ct, .stage.l .ct, .l h3, .l .num, .l .ot, .l .nt, .stage.l .sn, .l .tt { color: var(--ink); }
+.pcard.l x-icon, .l .tag x-icon { color: var(--ink); }
+
+/* motion: plain rules are the finished look */
+@keyframes rise { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: translateY(0); } }
+.card, .outcome, .pcard, .stage, .panel, .node { animation: rise 600ms ease-out both; animation-delay: calc(var(--i, 0) * 120ms); }
+
+html,body{margin:0;background:#020306;height:100%;overflow:hidden}
+#deck{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center}
+#deck section{position:absolute;inset:0;width:1920px;height:1080px;opacity:0;pointer-events:none;transition:opacity .35s}
+#deck section.on{opacity:1;pointer-events:auto}
+aside{display:none}
+.shot{background:#0b0f1a!important}
+#ui{position:fixed;left:0;right:0;bottom:14px;display:flex;justify-content:center;gap:10px;align-items:center;font:600 14px Inter,Arial,sans-serif;color:#B8C2D6;z-index:9}
+#ui button,#ui a{background:rgba(255,255,255,.08);color:#F5F7FA;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:8px 16px;font:600 14px Inter,Arial,sans-serif;cursor:pointer;text-decoration:none}
+#ui button:hover,#ui a:hover{border-color:#39FF88;color:#39FF88}
+@media print{
+ @page{size:1920px 1080px;margin:0}
+ html,body{overflow:visible;height:auto;background:none}
+ #ui{display:none}
+ #deck{position:static;transform:none!important;width:auto;height:auto}
+ #deck section{position:relative;opacity:1;break-after:page;page-break-after:always}
+}
+</style></head>
+<body>
+<div id="deck">
+<section id="cover" class="dark" data-transition="fade">
+<div class="bar"></div>
+<h1 class="title"><span class="greentext">Green</span><span class="goldtext">Light</span></h1>
+<p class="subtitle">PreAuth AI Agent</p>
+<div class="spacer"></div>
+<p class="name">Dr Muhammad Farooq</p>
+<p class="creds">MBBS, Physician · MSc, Artificial Intelligence in Healthcare · CPHQ · Member, ABAIM</p>
+<aside>Introduce GreenLight in one line: an AI agent that makes pre-authorization requests ready before they reach the insurer.</aside>
+</section>
+
+<section id="problem" data-transition="fade">
+<p class="eyebrow">The problem</p>
+<h2>Clinically needed care is denied — for the paperwork, not the patient.</h2>
+<div class="row">
+<div class="card g" style="--i:1"><h3>Delayed care</h3><p class="ct">Patients wait while requests are re-prepared and resubmitted.</p></div>
+<div class="card p" style="--i:2"><h3>Repeated work</h3><p class="ct">Doctors and claims teams rewrite requests that should have passed the first time.</p></div>
+<div class="card l" style="--i:3"><h3>Revenue lost</h3><p class="ct">Care that was clinically justified goes unpaid.</p></div>
+</div>
+<p class="foot">Physiotherapy is among the hardest-hit services, with requests most often denied for <b>insufficient clinical justification</b>.</p>
+<aside>Many pre-authorization requests are rejected not because the treatment is unnecessary, but because the justification is weak or incomplete.</aside>
+</section>
+
+<section id="persists" class="alt" data-transition="fade">
+<p class="eyebrow">Why it persists</p>
+<h2>Training and checklists haven’t fixed it.</h2>
+<div class="cols">
+<div class="col left">
+<h3>What has been tried</h3>
+<ul>
+<li>Training doctors on documentation</li>
+<li>Checklists for every request</li>
+</ul>
+</div>
+<div class="divider"></div>
+<div class="col right">
+<h3>Why it falls short</h3>
+<ul>
+<li>Busy clinics leave little time to build a strong case</li>
+<li>A convincing justification is a skill, not a form</li>
+<li>Every request starts from scratch, every time</li>
+</ul>
+</div>
+</div>
+<aside>The problem is not knowledge. It is time, consistency and skill at the moment the request is written.</aside>
+</section>
+
+<section id="meet" class="teal" data-transition="fade">
+<p class="eyebrow">Meet GreenLight</p>
+<h2 class="big">GreenLight makes every pre-authorization request ready <i>before</i> it reaches the insurer.</h2>
+<div class="outcomes">
+<div class="outcome g" style="--i:1"><p class="ot">Stronger requests</p></div>
+<div class="outcome p" style="--i:2"><p class="ot">Fewer avoidable denials</p></div>
+<div class="outcome l" style="--i:3"><p class="ot">Faster care</p></div>
+</div>
+<aside>A self-adaptive AI agent that prepares the request, finds what is weak, and hands the clinician an insurer-ready justification to sign.</aside>
+</section>
+
+<section id="how" data-transition="fade">
+<p class="eyebrow">How it works</p>
+<h2>Four steps, one clinician signature.</h2>
+<div class="row">
+<div class="card g" style="--i:1"><p class="num">01</p><h3>Gather</h3><p class="ct">Collects the patient’s clinical information and reports.</p></div>
+<div class="card p" style="--i:2"><p class="num">02</p><h3>Assess</h3><p class="ct">Finds gaps and weaknesses before the insurer does.</p></div>
+<div class="card c" style="--i:3"><p class="num">03</p><h3>Prepare</h3><p class="ct">Produces an insurer-ready justification.</p></div>
+<div class="card l" style="--i:4"><p class="num">04</p><h3>Sign</h3><p class="ct">The clinician reviews, completes and signs.</p></div>
+</div>
+<p class="foot">Nothing reaches the insurer without a <b>clinician’s signature</b>.</p>
+<aside>The agent does the preparation work. The clinician keeps every decision.</aside>
+</section>
+
+<section id="adaptive" class="dark" data-transition="fade">
+<p class="eyebrow">Built to improve</p>
+<h2 class="big">Designed to get sharper over time.</h2>
+<p class="lede">GreenLight is designed to refine how requests are built as it is used, always under clinical governance.</p>
+<div class="loop">
+<div class="node g" style="--i:1"><p class="nt">Prepare</p></div>
+<x-shape kind="arrow-right" class="arrow"></x-shape>
+<div class="node p" style="--i:2"><p class="nt">Review</p></div>
+<x-shape kind="arrow-right" class="arrow"></x-shape>
+<div class="node l" style="--i:3"><p class="nt">Refine</p></div>
+</div>
+<p class="govern">Every improvement is approved by clinicians.</p>
+<aside>Keep this brief: it is designed to improve with use, and clinicians approve anything that changes.</aside>
+</section>
+
+<section id="safe" class="alt" data-transition="fade">
+<p class="eyebrow">Safe by design</p>
+<h2>Built for clinical trust.</h2>
+<div class="grid2">
+<div class="pcard g" style="--i:1"><x-icon name="Users"></x-icon><div><h3>Clinician in control</h3><p class="ct">Every request is reviewed and signed. Nothing is sent automatically.</p></div></div>
+<div class="pcard p" style="--i:2"><x-icon name="Lock"></x-icon><div><h3>Fully on-premise</h3><p class="ct">Runs inside the hospital. No patient data leaves the premises.</p></div></div>
+<div class="pcard c" style="--i:3"><x-icon name="Verified"></x-icon><div><h3>Grounded in the record</h3><p class="ct">Every statement traces back to the patient’s own data.</p></div></div>
+<div class="pcard l" style="--i:4"><x-icon name="Lightbulb"></x-icon><div><h3>Transparent results</h3><p class="ct">Every result comes with a clear reason and next step.</p></div></div>
+</div>
+<aside>AI prepares, the human decides.</aside>
+</section>
+
+<section id="prototype" data-transition="fade">
+<p class="eyebrow">Working prototype</p>
+<h2>Working end to end today.</h2>
+<img class="shot" src="worklist.png" alt="GreenLight worklist ranking seven pending requests by readiness: Ready, Check first, Plan change and Missing data, each with its next step">
+<p class="caption">The prototype’s live worklist, on simulated cases only. It runs on a standard laptop with open-source AI.</p>
+<aside>Every request is ranked by readiness with a clear next step. No real patient data was used.</aside>
+</section>
+
+<section id="impact" data-transition="fade">
+<p class="eyebrow">Impact and model</p>
+<h2>Measurable impact, with no licensing fees.</h2>
+<div class="row">
+<div class="panel p" style="--i:1">
+<h3>Expected impact</h3>
+<ul>
+<li>Fewer avoidable denials</li>
+<li>Faster approval of needed care</li>
+<li>Less rework for clinicians and claims teams</li>
+<li>Consistent, high-quality documentation</li>
+<li>Revenue protected for justified care</li>
+</ul>
+</div>
+<div class="panel g" style="--i:2">
+<h3>Sustainability</h3>
+<p class="ct">Open-source AI on standard on-premise computers: no licensing and no cloud fees.</p>
+<p class="ct">Physiotherapy first, then other departments and facilities, then other hospital groups through on-premise licensing.</p>
+</div>
+</div>
+<div class="kpis">
+<p class="kl">Measured by</p>
+<div class="kpi"><p class="kt">Denial rate</p></div>
+<div class="kpi"><p class="kt">Time to approval</p></div>
+<div class="kpi"><p class="kt">Preparation time</p></div>
+<div class="kpi"><p class="kt">Resubmission rate</p></div>
+</div>
+<aside>Value comes from protecting revenue already lost to avoidable denials and saving clinician time.</aside>
+</section>
+
+<section id="roadmap" class="dark" data-transition="fade">
+<p class="eyebrow">Roadmap</p>
+<h2>From working prototype to hospital-wide.</h2>
+<div class="stages">
+<div class="stage l" style="--i:1"><p class="sn">1</p><h3>Prototype</h3><p class="ct">Built and tested end to end on simulated cases.</p><div class="tag"><x-icon name="Check"></x-icon><p class="tt">Done</p></div></div>
+<div class="stage p" style="--i:2"><p class="sn">2</p><h3>Validation</h3><p class="ct">Real past cases with known insurer decisions.</p></div>
+<div class="stage c" style="--i:3"><p class="sn">3</p><h3>Pilot</h3><p class="ct">Live requests in one physiotherapy department.</p></div>
+<div class="stage g" style="--i:4"><p class="sn">4</p><h3>Scale</h3><p class="ct">Every department that relies on pre-authorization.</p></div>
+</div>
+<p class="close">GreenLight: approved care, <span class="goldtext">without the paperwork battle.</span></p>
+<aside>Close with the ask: support for validation on past cases and a supervised departmental pilot.</aside>
+</section>
+
+</div>
+<div id="ui"><button id="prev" aria-label="Previous slide">‹ Prev</button><span id="count">1 / 10</span><button id="next" aria-label="Next slide">Next ›</button><a href="GreenLight_PreAuth_AI_Agent_Deck.pdf" download>⬇ PDF</a></div>
+<script>
+const S=[...document.querySelectorAll('#deck section')];let i=0;
+function show(n){i=Math.max(0,Math.min(S.length-1,n));S.forEach((s,k)=>s.classList.toggle('on',k===i));document.getElementById('count').textContent=(i+1)+' / '+S.length;}
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);document.getElementById('deck').style.transform='translate(-50%,-50%) scale('+s+')';}
+document.getElementById('prev').onclick=()=>show(i-1);document.getElementById('next').onclick=()=>show(i+1);
+addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key))show(i+1);if(['ArrowLeft','PageUp'].includes(e.key))show(i-1);});
+let x0=null;addEventListener('touchstart',e=>x0=e.touches[0].clientX);addEventListener('touchend',e=>{if(x0===null)return;const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>40)show(i+(d<0?1:-1));x0=null;});
+addEventListener('resize',fit);fit();show(0);
+</script>
+</body></html>
