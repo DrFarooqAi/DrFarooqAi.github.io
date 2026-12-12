@@ -6,6 +6,14 @@
 
 ---
 
+## 🫀 ECG Trainer · MI Module
+
+**Live App:** [https://drfarooqai.github.io/ecg-trainer/](https://drfarooqai.github.io/ecg-trainer/) · **Intro video:** [intro.mp4](https://drfarooqai.github.io/ecg-trainer/intro.mp4)
+
+A free, offline ECG trainer for medical students: 15 drawn 12-lead ECGs covering the most common MI patterns, lead-by-lead marking, instant scores and teaching points, teacher case codes, a two-player duel and a cheat sheet. For teaching only.
+
+---
+
 ## 🏥 AI-Adjusted Nursing Shortage Estimation Model
 
 **Live App:** [https://drfarooqai.github.io/nurse.html](https://drfarooqai.github.io/nurse.html)

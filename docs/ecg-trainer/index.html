@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECG Trainer · MI Module</title>
+<meta name="claude:search" content="An offline ECG trainer for reading myocardial infarction. Students study drawn 12-lead ECGs, tap the leads with ST elevation or depression, choose a diagnosis and get an instant score with teaching points, across easy, medium and hard levels. Includes teacher case codes, a two-player duel and a cheat sheet. Bright ECG-paper design with a red trace.">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#1b1d2a;--mut:#5b6072;--red:#d81e5b;--redbg:#fde8ef;--blue:#1f5fd1;--bluebg:#e6efff;--grid:#f6c9d7;--card:#fbfbfd;--line:#e3e5ec;--ok:#137a4b;--okbg:#e3f6ec;--amb:#a15c00;--ambbg:#fff3dc}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:700;line-height:1.1;margin:0 0 .4em;letter-spacing:-.01em}
+h1{font-size:clamp(32px,6vw,50px)}h2{font-size:clamp(21px,3.4vw,27px)}h3{font-size:18px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+button,select,input{font:inherit;font-size:16px}
+button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 18px;cursor:pointer;font-weight:600}
+button.pri{background:var(--red);border-color:var(--red);color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.mut{color:var(--mut)}.small{font-size:14px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;border-bottom:4px solid var(--red)}
+.hero .wrap{padding-top:26px;padding-bottom:20px}
+.hero p{max-width:640px;font-size:17px;margin:.2em 0 0}
+.hero h1 span{color:var(--red)}
+.trace{width:100%;height:110px;display:block;margin:10px 0 4px}
+.trace path{fill:none;stroke:var(--red);stroke-width:3;stroke-linejoin:round;stroke-dasharray:1600;stroke-dashoffset:1600;animation:draw 3.2s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.warn{display:inline-block;background:#fff;border:1px solid var(--red);color:var(--red);border-radius:8px;padding:5px 12px;font-size:14px;font-weight:600}
+</style>
+<header class="hero">
+ <div class="wrap">
+  <h1>ECG Trainer <span>· MI Module</span></h1>
+  <p>Read the strip, mark the leads, make your call. Instant score and teaching points, fully offline.</p>
+  <svg class="trace" viewBox="0 0 720 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0,60 l20,0 q5,-8 10,0 l8,0 l3,6 l4,-54 l4,60 l3,-24 q10,-8 20,-2 q8,6 14,14 l34,0 l20,0 q5,-8 10,0 l8,0 l3,6 l4,-54 l4,60 l3,-24 q10,-8 20,-2 q8,6 14,14 l34,0 l20,0 q5,-8 10,0 l8,0 l3,6 l4,-54 l4,60 l3,-24 q10,-8 20,-2 q8,6 14,14 l34,0 l20,0 q5,-8 10,0 l8,0 l3,6 l4,-54 l4,60 l3,-24 q10,-8 20,-2 q8,6 14,14 l34,0 l20,0 q5,-8 10,0 l8,0 l3,6 l4,-54 l4,60 l3,-24 q10,-8 20,-2 q8,6 14,14 l34,0 l20,0 q5,-8 10,0 l8,0 l3,6 l4,-54 l4,60 l3,-24 q10,-8 20,-2 q8,6 14,14 l34,0"/></svg>
+  <span class="warn">For teaching only. Not for patient care.</span>
+ </div>
+</header>
+
+<style>
+nav.tabs{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px}
+nav.tabs button{flex:none}
+nav.tabs button[aria-selected=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+main{padding:24px 0 40px}
+.step{border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:18px;background:var(--card)}
+.levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;margin-top:12px}
+.lv{display:grid;gap:4px;text-align:left;padding:16px;min-height:110px;border-radius:12px;background:#fff;border:2px solid var(--line)}
+.lv b{font-size:20px}.lv span{font-weight:400;color:var(--mut);font-size:14px}
+.lv.e{border-color:#7cc8a2}.lv.m{border-color:#f0b54d}.lv.h{border-color:var(--red)}
+.lv i{font-style:normal;font-size:13px;font-weight:600;color:var(--red)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}
+.kpis div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.kpis b{display:block;font-size:30px;line-height:1.1;color:var(--red)}
+.kpis span{font-size:13px;color:var(--mut)}
+.weak{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.weak span{background:var(--ambbg);color:var(--amb);border-radius:20px;padding:4px 12px;font-size:14px;font-weight:600}
+.weak span.g{background:var(--okbg);color:var(--ok)}
+</style>
+<nav class="tabs" aria-label="Sections">
+ <div class="wrap" role="tablist">
+  <button role="tab" id="t-train" aria-selected="true">Train</button>
+  <button role="tab" id="t-class" aria-selected="false">Class case</button>
+  <button role="tab" id="t-duel" aria-selected="false">Duel</button>
+  <button role="tab" id="t-ref" aria-selected="false">Cheat sheet</button>
+ </div>
+</nav>
+
+<main class="wrap">
+
+<section id="p-train">
+ <div id="home">
+  <div class="step">
+   <h2>Pick a level</h2>
+   <p class="mut small" style="margin:0">15 drawn 12-lead ECGs covering the most common MI patterns. They are teaching drawings, cleaner than real tracings.</p>
+   <div class="levels">
+    <button class="lv e" data-set="easy"><b>Easy</b><span>Classic STEMIs and a normal ECG</span><i>5 cases</i></button>
+    <button class="lv m" data-set="medium"><b>Medium</b><span>Subtler elevation, combined walls, NSTEMI</span><i>5 cases</i></button>
+    <button class="lv h" data-set="hard"><b>Hard</b><span>Posterior, RV clues, evolving MI</span><i>5 cases</i></button>
+    <button class="lv" data-set="all"><b>All 15, shuffled</b><span>Exam mode</span><i>15 cases</i></button>
+    <button class="lv" data-set="retry" id="retryBtn"><b>Retry my misses</b><span>Cases you scored under 70</span><i id="retryN">0 cases</i></button>
+   </div>
+  </div>
+  <div class="step">
+   <h2>My progress</h2>
+   <div class="kpis">
+    <div><b id="k-done">0</b><span>cases tried, of 15</span></div>
+    <div><b id="k-avg">–</b><span>average score</span></div>
+    <div><b id="k-streak">0</b><span>current streak (70+)</span></div>
+    <div><b id="k-best">0</b><span>best streak</span></div>
+   </div>
+   <h3 style="margin-top:16px">Weak areas</h3>
+   <div class="weak" id="weak"><span class="g">Try a few cases to see your weak areas</span></div>
+   <p class="small mut" style="margin-top:12px">Progress stays on this device only. <button id="reset" style="min-height:32px;padding:0 10px;font-size:13px">Reset progress</button></p>
+  </div>
+ </div>
+
+ <div id="play" hidden>
+  <div class="step">
+   <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center">
+    <h2 id="caseTitle" style="margin:0"></h2>
+    <button id="quit">Back to levels</button>
+   </div>
+   <p class="small mut" id="caseStem" style="margin:.4em 0 .8em"></p>
+   <div class="scroll"><div id="ecg" style="min-width:720px"></div></div>
+   <p class="small mut" style="margin:.4em 0 0">25 mm/s · 10 mm/mV · each small square 1 mm. Scroll sideways on a phone.</p>
+  </div>
+  <div class="step" id="ansStep">
+   <h2>Your read</h2>
+   <div id="trainForm"></div>
+   <button class="pri" id="check">Check my answer</button>
+   <p class="small" id="checkErr" style="color:var(--red);margin:.5em 0 0"></p>
+  </div>
+  <div id="result"></div>
+ </div>
+
+ <div id="summary" hidden></div>
+</section>
+
+<section id="p-class" hidden>
+ <div class="step">
+  <h2>Class case</h2>
+  <p>Your teacher shows a real ECG in class and writes a case code on the board. Enter it here, answer, and get scored. Works at home too.</p>
+  <div class="row"><label>Case code<input id="c-code" placeholder="ECG-XXXXXXX" autocomplete="off" style="text-transform:uppercase"></label></div>
+  <p class="small" id="c-err" style="color:var(--red);margin:0"></p>
+  <div class="drop" style="margin-top:12px">
+   <label class="pick"><input type="file" accept="image/*" id="c-file"><span><strong>Add the strip photo</strong><br><span class="mut small">Optional, to look at while you answer</span></span></label>
+   <div id="c-prev" class="mut small">No photo.</div>
+  </div>
+ </div>
+ <div class="step">
+  <h2>Your read</h2>
+  <div id="classForm"></div>
+  <button class="pri" id="c-check">Check against the code</button>
+  <div id="c-out"></div>
+ </div>
+ <details class="step">
+  <summary style="cursor:pointer;font-weight:700;font-size:18px">Teacher: make a case code</summary>
+  <p class="small mut">Mark the correct answer for your strip. The code holds the answer, so no internet or server is needed.</p>
+  <div id="teachForm"></div>
+  <button class="pri" id="t-make">Make code</button>
+  <div id="t-out" style="margin-top:12px"></div>
+ </details>
+</section>
+
+<section id="p-duel" hidden>
+ <div class="step" id="d-setup">
+  <h2>ECG duel</h2>
+  <p>Two students, one phone, one random case. Each answers in secret, then the scores decide.</p>
+  <div class="row">
+   <label>Player 1<input id="d-n1" value="Player 1"></label>
+   <label>Player 2<input id="d-n2" value="Player 2"></label>
+  </div>
+  <button class="pri" id="d-start">Start duel</button>
+ </div>
+ <div id="d-turn" hidden>
+  <div class="step">
+   <h2 id="d-who"></h2>
+   <p class="small mut">The other player looks away.</p>
+   <div class="scroll"><div id="d-ecg" style="min-width:720px"></div></div>
+  </div>
+  <div class="step"><div id="duelForm"></div><button class="pri" id="d-lock">Lock my answer</button><p class="small" id="d-err" style="color:var(--red)"></p></div>
+ </div>
+ <div class="step" id="d-pass" hidden><h2 id="d-passmsg"></h2><button class="pri" id="d-next">I'm ready</button></div>
+ <div id="d-res" hidden></div>
+</section>
+
+<style>
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0}
+.row label{display:grid;gap:4px;font-size:14px;color:var(--mut);flex:1 1 200px}
+select,.row input{min-height:44px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:0 10px;width:100%}
+.drop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px;align-items:center}
+@media(max-width:700px){.drop{grid-template-columns:minmax(0,1fr)}}
+.pick{display:grid;place-items:center;text-align:center;border:2px dashed var(--red);border-radius:12px;min-height:120px;padding:14px;cursor:pointer;background:var(--redbg)}
+.pick input{position:absolute;opacity:0;width:1px;height:1px}
+.pick strong{color:var(--red)}
+.prev{width:100%;max-height:320px;object-fit:contain;border-radius:10px;border:1px solid var(--line);background:#fff}
+.leads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:520px;margin:10px 0}
+.lead,.rl{min-height:50px;padding:0;font-size:17px;font-weight:700}
+.lead[data-s=up]{background:var(--redbg);border-color:var(--red);color:var(--red)}
+.lead[data-s=down]{background:var(--bluebg);border-color:var(--blue);color:var(--blue)}
+.lead[data-s=up]::after,.rl[data-k=up]::after{content:" ↑"}.lead[data-s=down]::after,.rl[data-k=down]::after{content:" ↓"}
+.rl{display:flex;align-items:center;justify-content:center;gap:3px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--mut);font-weight:600}
+.rl[data-r=hit]{background:var(--okbg);border:2px solid var(--ok);color:var(--ok)}
+.rl[data-r=miss]{border:2px dashed var(--red);color:var(--red);background:#fff}
+.rl[data-r=wrong]{background:#f1f1f4;color:#8a8fa0;text-decoration:line-through}
+.hint{font-size:14px;padding:8px 12px;border-radius:8px;background:#fff;border:1px solid var(--line);display:inline-block}
+.key{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--mut)}
+.key .u{color:var(--red);font-weight:700}.key .d{color:var(--blue);font-weight:700}
+.res{display:grid;gap:14px}
+.score{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.score b{font-size:52px;color:var(--red);line-height:1}
+.bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--red)}
+.box{border-radius:12px;padding:14px 16px;background:#fff;border:1px solid var(--line)}
+.box.good{background:var(--okbg);border-color:var(--ok)}
+.box.alert{background:var(--redbg);border-color:var(--red)}
+.box ul{margin:.3em 0 0;padding-left:1.1em}.box li{margin:.3em 0}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mut)}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:4px}
+.vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.vs .box b{font-size:40px;color:var(--red);display:block}
+.vs .win{border:2px solid var(--ok);background:var(--okbg)}
+.cta{border-radius:14px;padding:20px;background:var(--red);color:#fff;display:grid;gap:8px}
+.cta h3{margin:0;font-size:22px}.cta p{margin:0}
+.cta a{justify-self:start;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:10px;background:#fff;color:var(--red);font-weight:700;text-decoration:none}
+.code{font-size:32px;font-weight:800;letter-spacing:.06em;color:var(--red);background:#fff;border:2px dashed var(--red);border-radius:12px;padding:10px 16px;display:inline-block}
+.slist{display:grid;gap:6px;margin:10px 0}
+.slist div{display:grid;grid-template-columns:minmax(0,1fr) 60px;gap:10px;align-items:center;font-size:15px}
+.slist .bar{height:8px}
+</style>
+
+<style>
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px}
+.terr{display:grid;gap:8px}
+.terr div{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4.5em;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;background:#fff;border:1px solid var(--line)}
+.terr span:last-child{color:var(--red);font-weight:700;text-align:right}
+.ref ul{margin:.3em 0 0;padding-left:1.1em}.ref li{margin:.35em 0}
+.evo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center;font-size:13px}
+.evo svg{width:100%;height:70px;background:#fff;border:1px solid var(--line);border-radius:8px}
+.evo path{fill:none;stroke:var(--red);stroke-width:2.5;stroke-linejoin:round}
+</style>
+<section id="p-ref" hidden class="ref">
+ <div class="grid2">
+  <div class="step">
+   <h2>Where is the infarct?</h2>
+   <div class="terr">
+    <div><b>Inferior</b><span>II, III, aVF</span><span>RCA</span></div>
+    <div><b>Septal</b><span>V1, V2</span><span>LAD</span></div>
+    <div><b>Anterior</b><span>V3, V4</span><span>LAD</span></div>
+    <div><b>Lateral</b><span>I, aVL, V5, V6</span><span>LCx</span></div>
+    <div><b>Posterior</b><span>ST ↓ V1–V3, tall R; ST ↑ V7–V9</span><span>RCA/LCx</span></div>
+    <div><b>Right ventricle</b><span>ST ↑ V1 and V4R with inferior MI</span><span>RCA</span></div>
+   </div>
+   <p class="small mut">Reciprocal ST depression supports a true STEMI: inferior MI often shows it in I and aVL.</p>
+  </div>
+  <div class="step">
+   <h2>STEMI criteria</h2>
+   <p class="small">New ST elevation at the J point in 2 neighbouring leads:</p>
+   <ul class="small">
+    <li><b>Most leads:</b> 1 mm or more</li>
+    <li><b>V2–V3:</b> 2 mm in men 40+, 2.5 mm in men under 40, 1.5 mm in women</li>
+    <li><b>V7–V9:</b> 0.5 mm or more (posterior)</li>
+    <li><b>V3R–V4R:</b> 0.5 mm or more (1 mm in men under 30)</li>
+   </ul>
+   <h3 style="margin-top:14px">How MI evolves</h3>
+   <div class="evo">
+    <div><svg viewBox="0 0 100 70"><path d="M0,45 L22,45 L26,48 L30,12 L34,52 L38,45 L46,45 Q58,8 70,45 L100,45"/></svg>Hyperacute T<br><span class="mut">minutes</span></div>
+    <div><svg viewBox="0 0 100 70"><path d="M0,45 L22,45 L26,48 L30,12 L34,52 L38,30 Q52,18 64,30 Q72,40 78,45 L100,45"/></svg>ST elevation<br><span class="mut">hours</span></div>
+    <div><svg viewBox="0 0 100 70"><path d="M0,45 L22,45 L26,62 L32,30 L36,48 L40,40 Q52,34 62,40 Q70,46 76,45 L100,45"/></svg>Q waves<br><span class="mut">hours to days</span></div>
+    <div><svg viewBox="0 0 100 70"><path d="M0,45 L22,45 L26,62 L32,30 L36,48 L42,45 L48,45 Q58,64 70,45 L100,45"/></svg>T inversion<br><span class="mut">days to weeks</span></div>
+   </div>
+  </div>
+  <div class="step">
+   <h2>Reading order</h2>
+   <ul class="small">
+    <li><b>Rate:</b> 300 ÷ big squares between R waves.</li>
+    <li><b>Rhythm:</b> P before every QRS, regular? Use the long lead II strip.</li>
+    <li><b>ST segments:</b> lead by lead, measured at the J point against the PR baseline.</li>
+    <li><b>Group the leads</b> into territories and look for reciprocal change.</li>
+    <li><b>Q waves and T waves</b> tell you how old the infarct is.</li>
+   </ul>
+  </div>
+  <div class="step">
+   <h2>Common traps</h2>
+   <ul class="small">
+    <li><b>aVR</b> is normally negative. Don't read it as ST depression.</li>
+    <li><b>ST depression in V1–V3</b> can be a posterior MI, not just ischaemia.</li>
+    <li><b>Inferior MI + ST elevation in V1:</b> think right ventricle and avoid nitrates.</li>
+    <li><b>Fast rate alone</b> is not MI. Look at the ST segments.</li>
+    <li><b>NSTEMI</b> is a troponin diagnosis; the ECG may only show ST depression or T inversion.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+</main>
+
+<style>
+footer{border-top:4px solid var(--red);padding:22px 0 30px;font-size:14px;color:var(--mut)}
+footer b{color:var(--ink)}
+footer a{color:var(--red);font-weight:700}
+</style>
+<footer>
+ <div class="wrap">
+  <div class="cta" style="margin-bottom:18px">
+   <h3>Want the full ECG Trainer?</h3>
+   <p>Arrhythmias, heart blocks, axis, chamber enlargement, electrolytes, danger patterns and mimics.</p>
+   <a href="https://www.linkedin.com/in/dr-muhammadfarooq" target="_blank" rel="noopener">Contact Dr. Muhammad Farooq on LinkedIn</a>
+  </div>
+  <b>Dr. Muhammad Farooq</b> | MSc, Artificial Intelligence in Healthcare | MBBS | Member, American Board of AI in Medicine<br>
+  <a href="https://www.linkedin.com/in/dr-muhammadfarooq" target="_blank" rel="noopener">linkedin.com/in/dr-muhammadfarooq</a><br>
+  A teaching aid with simplified drawn ECGs. Never use for patient decisions.
+ </div>
+</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LINKEDIN='https://www.linkedin.com/in/dr-muhammadfarooq';
+const GRID=[['I','aVR','V1','V4'],['II','aVL','V2','V5'],['III','aVF','V3','V6']];
+const ORDER=['I','II','III','aVR','aVL','aVF','V1','V2','V3','V4','V5','V6'];
+
+const DX=[['normal','Normal ECG / no acute MI'],['inferior','Inferior STEMI'],['inferoposterior','Inferoposterior STEMI'],['inferolateral','Inferolateral STEMI'],['anterior','Anterior STEMI'],['anteroseptal','Anteroseptal STEMI'],['extensive_anterior','Extensive anterior STEMI'],['lateral','Lateral STEMI'],['posterior','Posterior MI'],['nstemi','NSTEMI / ST depression pattern'],['other','Other / unsure']];
+const DXN=Object.fromEntries(DX);
+const GROUP={inferior:'Inferior',inferoposterior:'Inferior',inferolateral:'Inferior',anterior:'Anterior',anteroseptal:'Anterior',extensive_anterior:'Anterior',lateral:'Lateral',posterior:'Posterior',nstemi:'NSTEMI',normal:'Normal'};
+const NEAR=[['anterior','anteroseptal','extensive_anterior'],['inferior','inferolateral','inferoposterior'],['posterior','inferoposterior'],['lateral','inferolateral']];
+const INFO={normal:['No territory','None','No ST elevation or depression in two neighbouring leads.'],inferior:['Inferior wall','RCA (sometimes LCx)','Look for reciprocal ST depression in I and aVL, and check V4R for RV involvement.'],inferoposterior:['Inferior + posterior','RCA or dominant LCx','ST depression in V1–V3 with inferior STEMI means the posterior wall is involved.'],inferolateral:['Inferior + lateral','RCA or LCx','Elevation spreads from II, III, aVF into V5–V6.'],anterior:['Anterior wall','LAD','Elevation centred on V3–V4.'],anteroseptal:['Anterior + septum','Proximal-mid LAD','Elevation V1–V4; watch for heart block and failure.'],extensive_anterior:['Anterior + septum + lateral','Proximal LAD','Large territory: high risk of shock. Fast reperfusion.'],lateral:['Lateral wall','LCx or diagonal','Check aVL carefully: elevation there is easy to miss.'],posterior:['Posterior wall','RCA or LCx','ST depression V1–V3 with tall R: record V7–V9.'],nstemi:['Subendocardial ischaemia','Cannot localise reliably','No ST elevation; diagnosis needs troponin and serial ECGs.'],other:['—','—','']};
+
+const BASE={I:{p:.1,q:-.05,r:.8,s:-.1,t:.25},II:{p:.15,q:-.05,r:1.1,s:-.2,t:.3},III:{p:.05,q:0,r:.5,s:-.25,t:.1},aVR:{p:-.1,q:0,r:.15,s:-.8,t:-.25},aVL:{p:.05,q:-.05,r:.4,s:-.3,t:.1},aVF:{p:.1,q:-.03,r:.8,s:-.2,t:.2},V1:{p:.05,q:0,r:.2,s:-1,t:-.05},V2:{p:.08,q:0,r:.4,s:-1.4,t:.35},V3:{p:.08,q:0,r:.8,s:-.9,t:.45},V4:{p:.08,q:-.03,r:1.3,s:-.5,t:.45},V5:{p:.08,q:-.06,r:1.3,s:-.2,t:.35},V6:{p:.08,q:-.06,r:1,s:-.1,t:.3}};
+const POST={V1:{r:.8,s:-.4,t:.08},V2:{r:1.1,s:-.5,t:.15},V3:{r:1.1,s:-.5,t:.15}};
+
+const CASES=[
+ {id:1,lv:'easy',rate:78,dx:'inferior',stem:'58-year-old man, crushing chest pain for 1 hour.',st:{II:3,III:4,aVF:3.5,I:-1.5,aVL:-2.5},pts:['ST elevation in II, III and aVF = inferior wall.','ST depression in I and aVL is the reciprocal change: it confirms a true STEMI.','ST elevation higher in III than in II points to the RCA.']},
+ {id:4,lv:'easy',rate:95,dx:'anterior',stem:'52-year-old smoker, central chest pain and sweating.',st:{V2:.5,V3:3,V4:3.5,V5:.5,III:-1,aVF:-.5},mod:{V3:{t:.8},V4:{t:.8}},pts:['ST elevation in V3–V4 = anterior wall, LAD.','Tall, broad T waves in V3–V4 show an early (hyperacute) stage.','Mild reciprocal depression in III supports the diagnosis.']},
+ {id:7,lv:'easy',rate:72,dx:'lateral',stem:'61-year-old woman, chest tightness going to the left arm.',st:{I:2,aVL:2.5,V5:2,V6:2,III:-2,aVF:-1},pts:['ST elevation in I, aVL, V5 and V6 = lateral wall, usually LCx or a diagonal branch.','Reciprocal depression shows in III and aVF.','Lateral MI is easy to miss when elevation is small: always check aVL.']},
+ {id:13,lv:'easy',rate:72,dx:'normal',stem:'24-year-old student, sharp chest pain on breathing in.',st:{},pts:['Normal sinus rhythm with flat ST segments in every lead.','aVR is normally negative: don’t read it as ST depression.','A small negative T wave in V1 can be normal.']},
+ {id:5,lv:'easy',rate:88,dx:'anteroseptal',stem:'66-year-old diabetic man, breathless, mild chest pain since this morning.',st:{V1:2,V2:3.5,V3:3,V4:1.5},q:['V1','V2'],pts:['ST elevation V1–V4 = anteroseptal wall, proximal-to-mid LAD.','Q waves in V1–V2 show the infarct is already a few hours old.','Diabetics may have little pain: the ECG matters even more.']},
+ {id:2,lv:'medium',rate:52,dx:'inferior',stem:'63-year-old man, epigastric pain and nausea, feels faint.',st:{II:2,III:2.5,aVF:2,aVL:-1,I:-.5},pts:['Slow rate is common in inferior MI: the RCA supplies the SA and AV nodes.','Elevation is modest (2 mm) but present in all three inferior leads.','Inferior MI can present as "indigestion": reciprocal depression in aVL is a useful clue.']},
+ {id:8,lv:'medium',rate:80,dx:'inferolateral',stem:'57-year-old man, heavy chest pain for 40 minutes.',st:{II:2.5,III:3,aVF:2.5,V5:2,V6:2,aVL:-1.5,V1:-1,V2:-1},pts:['Inferior (II, III, aVF) plus lateral (V5, V6) elevation = inferolateral MI.','A dominant RCA or the LCx can be the culprit.','ST depression in aVL and V1–V2 is reciprocal.']},
+ {id:6,lv:'medium',rate:112,dx:'extensive_anterior',stem:'49-year-old man, severe chest pain, cold and clammy.',st:{V1:2,V2:4,V3:4.5,V4:4,V5:3,V6:2,I:1.5,aVL:2,II:-1,III:-2,aVF:-1.5},pts:['ST elevation V1–V6 plus I and aVL = extensive anterior MI, proximal LAD.','Reciprocal depression in II, III and aVF.','Fast rate here is a warning sign: large territory, high risk of shock and arrhythmia.']},
+ {id:11,lv:'medium',rate:90,dx:'nstemi',stem:'70-year-old woman, chest pain on and off since yesterday.',st:{V3:-1,V4:-1.5,V5:-2,V6:-1.5,I:-1,II:-1,aVF:-1,aVR:.5},pts:['Widespread ST depression with no ST elevation = subendocardial ischaemia (NSTEMI pattern).','ST depression does not reliably show which artery is blocked.','Diagnosis needs troponin; repeat the ECG to catch evolution.']},
+ {id:14,lv:'medium',rate:108,dx:'normal',stem:'30-year-old woman, palpitations and anxiety after coffee.',st:{},pts:['Sinus tachycardia, but ST segments are flat in every lead.','A fast rate alone does not mean MI.','Look for the cause: pain, fever, anxiety, dehydration, caffeine.']},
+ {id:3,lv:'hard',rate:64,dx:'inferior',stem:'68-year-old man, chest pain, BP 90/60, clear lungs.',st:{II:2.5,III:3.5,aVF:3,V1:1,I:-1,aVL:-2},pts:['Inferior STEMI with ST elevation in V1 suggests right ventricular involvement.','Record right-sided leads: ST elevation in V4R confirms RV infarction.','RV infarction is preload-dependent: avoid nitrates, give fluids if BP is low.']},
+ {id:9,lv:'hard',rate:76,dx:'posterior',stem:'59-year-old man, chest pain going to the back.',st:{V1:-2,V2:-3,V3:-2},mod:POST,pts:['ST depression in V1–V3 with tall R waves and upright T waves = posterior MI until proven otherwise.','Flip V1–V3 upside down: you see Q waves and ST elevation.','Record V7–V9: 0.5 mm elevation there makes it a STEMI equivalent.']},
+ {id:10,lv:'hard',rate:70,dx:'inferoposterior',stem:'64-year-old woman, chest and upper-back pain.',st:{II:1.5,III:2,aVF:1.5,aVL:-1,V1:-2,V2:-2.5,V3:-1.5},mod:POST,pts:['Inferior ST elevation plus ST depression in V1–V3 = inferoposterior MI.','The RCA or a dominant LCx supplies both walls.','Don’t dismiss V1–V3 depression as only reciprocal: the posterior wall is involved too.']},
+ {id:12,lv:'hard',rate:84,dx:'nstemi',stem:'55-year-old man, pain at rest for 2 hours, now easing.',st:{V4:-1,V5:-1.5,V6:-1.5},tinv:['I','aVL','V5','V6'],pts:['ST depression V4–V6 with T inversion in I, aVL, V5, V6 = lateral ischaemia, NSTEMI pattern.','No ST elevation, so this is not a STEMI.','Repeat the ECG in 15–30 minutes if pain returns, and compare with old ECGs.']},
+ {id:15,lv:'hard',rate:68,dx:'inferior',stem:'71-year-old man, chest pain that started last night.',st:{II:1.5,III:2,aVF:1.5,aVL:-1},q:['II','III','aVF'],tinv:['III','aVF'],pts:['Q waves with ST elevation in II, III, aVF = inferior MI already many hours old.','T waves starting to invert show the infarct is evolving.','Still treat as STEMI if pain continues: Q waves don’t mean it’s too late.']}
+];
+CASES.forEach(c=>{c.up=ORDER.filter(l=>(c.st[l]||0)>=1);c.down=ORDER.filter(l=>(c.st[l]||0)<=-1);});
+
+function params(c,l){
+ const b=Object.assign({},BASE[l],(c.mod||{})[l]||{});
+ b.st=(c.st[l]||0)/10;
+ if((c.q||[]).includes(l)){b.q=-.45;b.r*=.45;}
+ if((c.tinv||[]).includes(l)){b.t=-Math.abs(b.t)-.2;}
+ return b;
+}
+const g=(t,c,w)=>Math.exp(-(((t-c)/w)**2));
+const sg=x=>1/(1+Math.exp(-x));
+function volt(b,t,rr){
+ const u=t%rr;
+ return b.p*g(u,.1,.025)+b.q*g(u,.205,.009)+b.r*g(u,.225,.011)+b.s*g(u,.247,.011)+b.st*sg((u-.255)/.006)*sg((.47-u)/.03)+b.t*g(u,.4,.05)+.015*Math.sin(t*1.9);
+}
+function path(b,t0,t1,x0,y0,rr){
+ let d='';for(let t=t0;t<=t1+1e-9;t+=.005){const x=x0+(t-t0)*100,y=y0-volt(b,t,rr)*40;d+=(d?'L':'M')+x.toFixed(1)+','+y.toFixed(1);}
+ return d;
+}
+let pid=0;
+function drawECG(c){
+ const rr=60/c.rate,id='p'+(++pid);let s='';
+ GRID.forEach((row,r)=>row.forEach((l,k)=>{
+  const b=params(c,l),y=r*120+70;
+  s+=`<path d="${path(b,k*2.5,(k+1)*2.5,k*250,y,rr)}"/>`;
+  s+=`<text x="${k*250+6}" y="${r*120+18}">${l}</text>`;
+  if(k)s+=`<line x1="${k*250}" y1="${y-14}" x2="${k*250}" y2="${y+14}" class="sep"/>`;
+ }));
+ s+=`<path d="${path(params(c,'II'),0,10,0,430,rr)}"/><text x="6" y="378">II</text>`;
+ return `<svg viewBox="0 0 1000 480" width="100%" role="img" aria-label="12-lead ECG drawing"><defs><pattern id="${id}s" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M4 0H0V4" fill="none" stroke="#f9d9e2" stroke-width=".5"/></pattern><pattern id="${id}b" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="url(#${id}s)"/><path d="M20 0H0V20" fill="none" stroke="#efa3b8" stroke-width=".8"/></pattern></defs><rect width="1000" height="480" fill="#fff"/><rect width="1000" height="480" fill="url(#${id}b)"/><g fill="none" stroke="#1b1d2a" stroke-width="1.3" stroke-linejoin="round">${s.replace(/<text[^>]*>[^<]*<\/text>/g,'')}</g><g font-size="16" font-weight="700" fill="#1b1d2a" font-family="Segoe UI,Arial,sans-serif">${(s.match(/<text[^>]*>[^<]*<\/text>/g)||[]).join('')}</g></svg>`;
+}
+
+const form=p=>`
+<p class="small" style="margin:0">Tap each lead with an ST change. Tap again to switch, a third time to clear.</p>
+<div class="key"><span><span class="u">↑</span> ST elevation</span><span><span class="d">↓</span> ST depression</span></div>
+<div class="leads">${GRID.flat().map(l=>`<button type="button" class="lead" data-p="${p}" data-l="${l}" data-s="" aria-label="Lead ${l}">${l}</button>`).join('')}</div>
+<div class="hint" id="${p}-hint">Your leads suggest: nothing marked yet</div>
+<div class="row" style="margin-top:12px"><label>Diagnosis<select id="${p}-dx"><option value="">Choose</option>${DX.map(d=>`<option value="${d[0]}">${d[1]}</option>`).join('')}</select></label></div>`;
+const mount=(p,el)=>{el.innerHTML=form(p);};
+function read(p){
+ const b=[...document.querySelectorAll(`.lead[data-p="${p}"]`)];
+ return{dx:$(p+'-dx').value,up:b.filter(x=>x.dataset.s==='up').map(x=>x.dataset.l),down:b.filter(x=>x.dataset.s==='down').map(x=>x.dataset.l)};
+}
+function terr(up,down){
+ const has=(set,ls,n)=>ls.filter(l=>set.includes(l)).length>=n,t=[];
+ if(has(up,['II','III','aVF'],2))t.push('inferior (RCA)');
+ if(has(up,['V1','V2'],2))t.push('septal (LAD)');
+ if(has(up,['V3','V4'],2))t.push('anterior (LAD)');
+ if(has(up,['I','aVL','V5','V6'],2))t.push('lateral (LCx)');
+ if(has(down,['V1','V2','V3'],2)&&!has(up,['V1','V2','V3'],1))t.push('posterior? check V7–V9');
+ if(!t.length&&down.length>=2)t.push('ST depression only: ischaemia / NSTEMI or reciprocal change');
+ return t.length?t.join(' + '):(up.length?'need 2 neighbouring leads':'nothing marked yet');
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('.lead');if(!b)return;
+ b.dataset.s=b.dataset.s===''?'up':b.dataset.s==='up'?'down':'';
+ const a=read(b.dataset.p);$(b.dataset.p+'-hint').textContent='Your leads suggest: '+terr(a.up,a.down);
+});
+
+function jac(a,b){const A=new Set(a),B=new Set(b),U=new Set([...A,...B]);if(!U.size)return 1;let i=0;A.forEach(x=>{if(B.has(x))i++});return i/U.size;}
+function score(s,t){
+ const near=NEAR.some(g=>g.includes(s.dx)&&g.includes(t.dx));
+ const dx=s.dx===t.dx?60:near?30:0,up=Math.round(25*jac(s.up,t.up)),dn=Math.round(15*jac(s.down,t.down));
+ return{dx,up,dn,total:dx+up+dn};
+}
+function leadMap(s,t){
+ return `<div class="leads">${GRID.flat().map(l=>{
+  const su=s.up.includes(l),sd=s.down.includes(l),tu=t.up.includes(l),td=t.down.includes(l);
+  let r='',k=tu?'up':td?'down':(su?'up':sd?'down':'');
+  if((su&&tu)||(sd&&td))r='hit';else if(tu||td)r='miss';else if(su||sd)r='wrong';
+  return `<div class="rl" data-r="${r}" data-k="${k}">${l}</div>`;}).join('')}</div>
+ <div class="legend"><span><i style="background:var(--okbg);border:2px solid var(--ok)"></i>You got it</span><span><i style="border:2px dashed var(--red)"></i>You missed it</span><span><i style="background:#f1f1f4"></i>Not actually changed</span></div>`;
+}
+function resultHTML(s,t,sc,pts){
+ const v=sc.total>=85?'Excellent read.':sc.total>=70?'Good read. Check the misses below.':sc.total>=40?'Partly right. Look at the strip again.':'Not quite. Go lead by lead with the cheat sheet.';
+ const inf=INFO[t.dx];
+ return `<div class="res"><div class="box ${sc.total>=70?'good':''}"><div class="score"><b>${sc.total}</b><span>out of 100 · ${v}</span></div><div class="bar" style="margin-top:10px"><i style="width:${sc.total}%"></i></div>
+ <p class="small mut" style="margin:.6em 0 0">Diagnosis ${sc.dx}/60 · ST elevation leads ${sc.up}/25 · ST depression leads ${sc.dn}/15</p></div>
+ <div class="box"><h3>Correct answer: ${esc(DXN[t.dx])}</h3><p style="margin:.2em 0">Your answer: ${esc(DXN[s.dx]||'—')}</p><p class="small mut" style="margin:.2em 0">Territory: ${esc(inf[0])} · Likely artery: ${esc(inf[1])}</p>${leadMap(s,t)}</div>
+ <div class="box"><h3>Teaching points</h3><ul>${(pts&&pts.length?pts:[inf[2]]).filter(Boolean).map(p=>`<li>${esc(p)}</li>`).join('')}</ul></div></div>`;
+}
+
+const KEY='ecgTrainerMI.v1';
+let P={best:{},grp:{},streak:0,bestStreak:0,att:0,sum:0};
+try{P=Object.assign(P,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
+function record(c,sc){
+ P.best[c.id]=Math.max(P.best[c.id]||0,sc.total);P.att++;P.sum+=sc.total;
+ const g=GROUP[c.dx];P.grp[g]=P.grp[g]||[0,0];P.grp[g][0]++;if(sc.total>=70)P.grp[g][1]++;
+ P.streak=sc.total>=70?P.streak+1:0;P.bestStreak=Math.max(P.bestStreak,P.streak);save();
+}
+function renderHome(){
+ const ids=Object.keys(P.best);
+ $('k-done').textContent=ids.length;$('k-avg').textContent=P.att?Math.round(P.sum/P.att):'–';
+ $('k-streak').textContent=P.streak;$('k-best').textContent=P.bestStreak;
+ const miss=CASES.filter(c=>P.best[c.id]!==undefined&&P.best[c.id]<70);
+ $('retryN').textContent=miss.length+(miss.length===1?' case':' cases');$('retryBtn').disabled=!miss.length;
+ const w=Object.entries(P.grp).map(([g,[a,ok]])=>({g,a,r:ok/a}));
+ const weak=w.filter(x=>x.a>=1&&x.r<.6).sort((a,b)=>a.r-b.r),strong=w.filter(x=>x.r>=.6);
+ $('weak').innerHTML=!w.length?'<span class="g">Try a few cases to see your weak areas</span>':
+  weak.map(x=>`<span>${esc(x.g)}: ${Math.round(x.r*100)}% correct</span>`).join('')+strong.map(x=>`<span class="g">${esc(x.g)}: ${Math.round(x.r*100)}%</span>`).join('');
+}
+
+let set=[],idx=0,scores=[],cur=null;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a;};
+document.querySelectorAll('.lv').forEach(b=>b.addEventListener('click',()=>{
+ const k=b.dataset.set;
+ set=k==='all'?shuffle(CASES):k==='retry'?CASES.filter(c=>P.best[c.id]!==undefined&&P.best[c.id]<70):shuffle(CASES.filter(c=>c.lv===k));
+ if(!set.length)return;idx=0;scores=[];showCase();
+}));
+function showCase(){
+ cur=set[idx];$('home').hidden=true;$('summary').hidden=true;$('play').hidden=false;
+ $('caseTitle').textContent=`Case ${idx+1} of ${set.length}`;
+ $('caseStem').textContent=cur.stem+' Rate on the strip: about '+cur.rate+' per minute.';
+ $('ecg').innerHTML=drawECG(cur);mount('tr',$('trainForm'));$('result').innerHTML='';$('ansStep').hidden=false;$('checkErr').textContent='';
+ scrollTo({top:$('play').offsetTop-70});
+}
+$('check').addEventListener('click',()=>{
+ const s=read('tr');if(!s.dx){$('checkErr').textContent='Pick a diagnosis first.';return;}
+ const sc=score(s,cur);record(cur,sc);scores.push([cur,sc.total]);$('ansStep').hidden=true;
+ const last=idx===set.length-1;
+ $('result').innerHTML=resultHTML(s,cur,sc,cur.pts)+`<p style="margin-top:14px"><button class="pri" id="nextCase">${last?'See my results':'Next case'}</button></p>`;
+ $('nextCase').addEventListener('click',()=>{if(last)showSummary();else{idx++;showCase();}});
+ $('result').scrollIntoView({behavior:'smooth',block:'start'});
+});
+$('quit').addEventListener('click',()=>{$('play').hidden=true;$('home').hidden=false;renderHome();});
+function showSummary(){
+ $('play').hidden=true;const avg=Math.round(scores.reduce((a,x)=>a+x[1],0)/scores.length);
+ $('summary').hidden=false;
+ $('summary').innerHTML=`<div class="step"><h2>Set complete</h2><div class="score"><b style="font-size:52px;color:var(--red)">${avg}</b><span>average score</span></div>
+ <div class="slist">${scores.map(([c,s])=>`<div><span>${esc(DXN[c.dx])} <span class="mut small">· ${c.lv}</span><div class="bar"><i style="width:${s}%"></i></div></span><b>${s}</b></div>`).join('')}</div>
+ <p><button class="pri" id="backHome">Back to levels</button></p></div>
+ <div class="cta"><h3>Ready for more than MI?</h3><p>The full ECG Trainer covers arrhythmias, heart blocks, axis, electrolytes, danger patterns and mimics.</p><a href="${LINKEDIN}" target="_blank" rel="noopener">Contact Dr. Muhammad Farooq on LinkedIn</a></div>`;
+ $('backHome').addEventListener('click',()=>{$('summary').hidden=true;$('home').hidden=false;renderHome();scrollTo({top:0});});
+ renderHome();
+}
+$('reset').addEventListener('click',()=>{if($('reset').dataset.c){P={best:{},grp:{},streak:0,bestStreak:0,att:0,sum:0};save();renderHome();$('reset').textContent='Reset progress';delete $('reset').dataset.c;}else{$('reset').dataset.c=1;$('reset').textContent='Tap again to confirm';}});
+renderHome();
+
+const DXK=DX.map(d=>d[0]);
+const mask=ls=>ls.reduce((m,l)=>m|(1<<ORDER.indexOf(l)),0);
+const unmask=m=>ORDER.filter((l,i)=>m&(1<<i));
+function enc(a){const n=DXK.indexOf(a.dx)*16777216+mask(a.up)*4096+mask(a.down);return 'ECG-'+n.toString(36).toUpperCase().padStart(6,'0')+(n%31).toString(36).toUpperCase();}
+function dec(code){
+ const m=String(code).trim().toUpperCase().replace(/^ECG-?/,'');if(!/^[0-9A-Z]{7}$/.test(m))return null;
+ const n=parseInt(m.slice(0,6),36);if((n%31).toString(36).toUpperCase()!==m[6])return null;
+ const d=Math.floor(n/16777216);if(!DXK[d])return null;
+ return{dx:DXK[d],up:unmask(Math.floor(n/4096)%4096),down:unmask(n%4096)};
+}
+mount('cl',$('classForm'));mount('te',$('teachForm'));
+$('t-make').addEventListener('click',()=>{
+ const a=read('te');if(!a.dx){$('t-out').innerHTML='<p class="small" style="color:var(--red)">Pick the correct diagnosis first.</p>';return;}
+ const c=enc(a);$('t-out').innerHTML=`<div class="code">${c}</div><p class="small mut">Write this on the board. It means: ${esc(DXN[a.dx])}; ST ↑ ${esc(a.up.join(', ')||'none')}; ST ↓ ${esc(a.down.join(', ')||'none')}.</p><button id="t-copy">Copy code</button>`;
+ $('t-copy').addEventListener('click',()=>{navigator.clipboard&&navigator.clipboard.writeText(c).then(()=>{$('t-copy').textContent='Copied'},()=>{});});
+});
+$('c-file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const i=new Image();i.className='prev';i.alt='Class ECG strip';i.src=URL.createObjectURL(f);$('c-prev').innerHTML='';$('c-prev').append(i);});
+$('c-code').addEventListener('input',()=>{$('c-err').textContent='';});
+$('c-check').addEventListener('click',()=>{
+ const t=dec($('c-code').value);if(!t){$('c-err').textContent='That code doesn’t look right. Check it with your teacher.';$('c-code').focus();return;}
+ const s=read('cl');if(!s.dx){$('c-out').innerHTML='<p class="small" style="color:var(--red)">Pick a diagnosis first.</p>';return;}
+ const sc=score(s,t);$('c-out').innerHTML='<div style="margin-top:14px">'+resultHTML(s,t,sc,null)+'</div>';
+});
+
+const D={c:null,ans:[],turn:0};
+const names=()=>[$('d-n1').value.trim()||'Player 1',$('d-n2').value.trim()||'Player 2'];
+function dTurn(i){D.turn=i;$('d-setup').hidden=true;$('d-pass').hidden=true;$('d-res').hidden=true;$('d-turn').hidden=false;$('d-who').textContent=names()[i]+', your turn';$('d-ecg').innerHTML=drawECG(D.c);mount('du',$('duelForm'));$('d-err').textContent='';scrollTo({top:0});}
+$('d-start').addEventListener('click',()=>{D.c=CASES[Math.floor(Math.random()*CASES.length)];D.ans=[];dTurn(0);});
+$('d-lock').addEventListener('click',()=>{
+ const a=read('du');if(!a.dx){$('d-err').textContent='Pick a diagnosis first.';return;}
+ D.ans[D.turn]=a;$('d-turn').hidden=true;
+ if(D.turn===0){$('d-pass').hidden=false;$('d-passmsg').textContent='Pass the phone to '+names()[1];return;}
+ const n=names(),sc=D.ans.map(x=>score(x,D.c)),w=sc[0].total===sc[1].total?-1:sc[0].total>sc[1].total?0:1;
+ $('d-res').hidden=false;
+ $('d-res').innerHTML=`<div class="step"><h2>${w<0?'It’s a tie!':esc(n[w])+' wins!'}</h2><div class="vs">${[0,1].map(i=>`<div class="box ${i===w?'win':''}">${esc(n[i])}<b>${sc[i].total}</b><span class="small mut">${esc(DXN[D.ans[i].dx])}</span></div>`).join('')}</div></div>
+ <div class="step"><div class="scroll"><div style="min-width:720px">${drawECG(D.c)}</div></div></div>
+ <div class="step">${resultHTML(D.ans[w<0?0:w],D.c,sc[w<0?0:w],D.c.pts)}</div>
+ <p><button class="pri" id="d-again">New duel</button></p>`;
+ $('d-again').addEventListener('click',()=>{$('d-res').hidden=true;$('d-setup').hidden=false;});
+});
+$('d-next').addEventListener('click',()=>dTurn(1));
+
+const tabs={train:'p-train',class:'p-class',duel:'p-duel',ref:'p-ref'};
+function show(k){Object.entries(tabs).forEach(([t,p])=>{$(p).hidden=t!==k;$('t-'+t).setAttribute('aria-selected',t===k)});}
+Object.keys(tabs).forEach(k=>$('t-'+k).addEventListener('click',()=>{show(k);try{history.replaceState(null,'','#'+k)}catch(e){}}));
+const h=location.hash.slice(1);if(tabs[h])show(h);
+}
+</script>
+</body>
+</html>
