@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lie-o-Meter · by Dr. Muhammad Farooq</title>
+<meta name="description" content="Talk or upload a video and get a just-for-fun lie score. Runs 100% on your phone — nothing is uploaded.">
+<meta property="og:title" content="Lie-o-Meter 🤥 — are you telling the truth?">
+<meta property="og:description" content="Answer a question on camera and see your fun lie score. Private: runs fully on your phone.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤥</text></svg>">
+<style>
+  :root{
+    --bg:#F4F7FB; --card:#FFFFFF; --ink:#0F172A; --muted:#64748B; --line:#E2E8F0;
+    --teal:#0EA5A4; --indigo:#4F46E5; --coral:#FF5A5F; --amber:#F59E0B; --green:#10B981;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic","Noto Nastaliq Urdu",sans-serif;-webkit-tap-highlight-color:transparent}
+  .wrap{max-width:480px;margin:0 auto;padding:14px 14px 40px}
+  header{display:flex;align-items:center;gap:10px;margin:4px 2px 12px}
+  .logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--teal),var(--indigo));display:grid;place-items:center;font-size:24px;box-shadow:0 6px 16px rgba(79,70,229,.25)}
+  h1{font-size:22px;margin:0;letter-spacing:-.3px}
+  .by{font-size:12px;color:var(--muted)}
+  .fun{margin-left:auto;font-size:11px;font-weight:700;color:var(--coral);background:#FFE9EA;padding:5px 9px;border-radius:999px;white-space:nowrap}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 2px 10px rgba(15,23,42,.04)}
+  .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#EEF2F7;padding:5px;border-radius:14px;margin-bottom:12px}
+  .tab{border:0;background:transparent;padding:11px 8px;border-radius:10px;font-weight:700;font-size:15px;color:var(--muted);cursor:pointer}
+  .tab.on{background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(15,23,42,.08)}
+  label.small{font-size:12px;color:var(--muted);font-weight:600;display:block;margin-bottom:6px}
+  .qrow{display:flex;gap:8px}
+  .q{flex:1;font-size:16px;font-weight:700;line-height:1.3;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;width:100%;font-family:inherit;color:var(--ink);background:#FBFDFF}
+  .q:focus{outline:none;border-color:var(--teal)}
+  .icon-btn{border:0;background:#EEF2F7;border-radius:12px;width:48px;font-size:22px;cursor:pointer}
+  .row{display:flex;gap:8px;align-items:center;margin-top:10px}
+  select{font:inherit;font-size:14px;padding:8px 10px;border-radius:10px;border:1.5px solid var(--line);background:#fff}
+  .hint{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.4}
+  .file{display:block;border:2px dashed #CBD5E1;border-radius:14px;padding:16px;text-align:center;font-weight:700;color:var(--indigo);cursor:pointer;background:#F8FAFF}
+  .file input{display:none}
+  .stage-box{position:relative;border-radius:22px;overflow:hidden;box-shadow:0 10px 30px rgba(15,23,42,.12);background:#fff;margin-bottom:12px}
+  canvas#stage{display:block;width:100%;height:auto;aspect-ratio:9/16}
+  .btn{display:block;width:100%;border:0;border-radius:16px;padding:16px;font-size:18px;font-weight:800;cursor:pointer;color:#fff;background:linear-gradient(135deg,var(--teal),var(--indigo));box-shadow:0 8px 20px rgba(79,70,229,.28)}
+  .btn:disabled{opacity:.5}
+  .btn.stop{background:linear-gradient(135deg,var(--coral),#F43F5E);box-shadow:0 8px 20px rgba(244,63,94,.3)}
+  .btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line);box-shadow:none;font-size:15px;padding:13px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  .status{font-size:13px;color:var(--muted);text-align:center;margin:8px 0 12px;min-height:18px}
+  #result{display:none}
+  .gauge-wrap{text-align:center}
+  .pct{font-size:56px;font-weight:900;letter-spacing:-2px;margin-top:-58px}
+  .verdict{font-size:20px;font-weight:800;margin-top:2px}
+  .vq{font-size:13px;color:var(--muted);margin-top:6px}
+  .moments h3{font-size:15px;margin:4px 0 10px}
+  .m{display:flex;gap:10px;align-items:center;padding:8px;border-radius:14px;background:#F8FAFC;margin-bottom:8px}
+  .m img{width:58px;height:58px;border-radius:12px;object-fit:cover;background:#E2E8F0}
+  .m b{display:block;font-size:15px}
+  .m span{font-size:12.5px;color:var(--muted)}
+  .m .t{margin-left:auto;font-size:12px;font-weight:800;color:var(--indigo);background:#EEF0FF;padding:4px 8px;border-radius:8px}
+  .disc{font-size:11.5px;color:var(--muted);text-align:center;line-height:1.45;margin-top:14px}
+  .hide{display:none!important}
+  footer{text-align:center;font-size:12px;color:var(--muted);margin-top:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">🤥</div>
+    <div><h1>Lie-o-Meter</h1><div class="by">by Dr. Muhammad Farooq</div></div>
+    <div class="fun">JUST FOR FUN</div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab on" id="tabLive">🎙️ Talk live</button>
+    <button class="tab" id="tabUp">📁 Upload video</button>
+  </div>
+
+  <div class="card" id="setup">
+    <label class="small" id="qLabel">Your question (answer it on camera)</label>
+    <div class="qrow">
+      <textarea class="q" id="question" rows="2"></textarea>
+      <button class="icon-btn" id="dice" title="New question">🎲</button>
+    </div>
+    <div id="liveOpts">
+      <div class="row">
+        <label class="small" style="margin:0">Captions language</label>
+        <select id="lang">
+          <option value="en-US">English</option>
+          <option value="ur-PK">اردو Urdu</option>
+          <option value="ar-SA">العربية Arabic</option>
+          <option value="hi-IN">Hindi</option>
+        </select>
+      </div>
+      <div class="hint">Look at the camera, answer for 15–30 seconds. The first 3 seconds learn your “normal face”.</div>
+    </div>
+    <div id="upOpts" class="hide" style="margin-top:10px">
+      <label class="file" id="fileLabel">📂 Choose a video from your gallery<input type="file" id="file" accept="video/*"></label>
+      <div class="hint">Works best with one clear face looking at the camera. Word analysis works in Live mode only.</div>
+    </div>
+  </div>
+
+  <div class="stage-box"><canvas id="stage" width="720" height="1280"></canvas></div>
+  <div class="status" id="status">Loading face AI…</div>
+  <button class="btn" id="go" disabled>▶ Start</button>
+
+  <div id="result" class="card" style="margin-top:14px">
+    <div class="gauge-wrap">
+      <svg id="gauge" viewBox="0 0 300 170" width="100%" style="max-width:320px"></svg>
+      <div class="pct" id="pct">0%</div>
+      <div class="verdict" id="verdict"></div>
+      <div class="vq" id="vq"></div>
+    </div>
+    <div class="moments" style="margin-top:16px">
+      <h3>🔍 Top moments that raised the meter</h3>
+      <div id="moments"></div>
+    </div>
+    <div class="grid2">
+      <button class="btn ghost" id="saveVid">🎬 Save video</button>
+      <button class="btn ghost" id="saveImg">🖼️ Save image</button>
+      <button class="btn ghost" id="shareLink">📤 Challenge a friend</button>
+      <button class="btn ghost" id="again">🔄 Try again</button>
+    </div>
+    <div class="disc">For fun only. No app — not even a police polygraph — can truly detect lies. The score just counts “nervous” signs like blinking, pauses and voice changes. Your video never leaves your phone.</div>
+  </div>
+
+  <footer>Made with AI by Dr. Muhammad Farooq · 100% private, runs on your device</footer>
+</div>
+
+<video id="vid" playsinline webkit-playsinline style="display:none"></video>
+
+<script type="module">
+/* ================= Setup ================= */
+const $ = id => document.getElementById(id);
+const stage = $('stage'), ctx = stage.getContext('2d');
+const W = 720, H = 1280;
+const VID = {x:24, y:178, w:672, h:720, r:28};   // video window on the stage
+const vid = $('vid');
+
+const QUESTIONS = [
+  "Did you eat the last piece of cake?",
+  "Do you really go to the gym?",
+  "Have you ever said “5 minutes away” while still at home?",
+  "Do you actually read the terms and conditions?",
+  "Did you like my last post? 😄",
+  "Have you ever blamed traffic when you just woke up late?",
+  "Is your screen time under 3 hours a day?",
+  "Did you stick to your diet today?",
+  "Have you ever laughed at a joke you didn’t understand?",
+  "Did you really “forget” to reply to my message?",
+  "Have you ever pretended to be busy at work?",
+  "Who is your favourite cousin? (careful…)",
+  "Do you sing in the shower?",
+  "Have you ever re-gifted a present?",
+  "Did you finish all your work today?"
+];
+let qi = Math.floor(Math.random()*QUESTIONS.length);
+$('question').value = QUESTIONS[qi];
+$('dice').onclick = () => { qi = (qi+1+Math.floor(Math.random()*(QUESTIONS.length-1)))%QUESTIONS.length; $('question').value = QUESTIONS[qi]; drawIdle(); };
+$('question').oninput = () => drawIdle();
+
+let mode = 'live';
+$('tabLive').onclick = () => setMode('live');
+$('tabUp').onclick = () => setMode('upload');
+function setMode(m){
+  if (running) return;
+  mode = m;
+  $('tabLive').classList.toggle('on', m==='live');
+  $('tabUp').classList.toggle('on', m==='upload');
+  $('liveOpts').classList.toggle('hide', m!=='live');
+  $('upOpts').classList.toggle('hide', m!=='upload');
+  $('qLabel').textContent = m==='live' ? 'Your question (answer it on camera)' : 'What was the question in the video? (optional)';
+  if (m==='upload' && !uploadURL) $('question').value = '';
+  if (m==='live' && !$('question').value) $('question').value = QUESTIONS[qi];
+  updateGo(); drawIdle();
+}
+let uploadURL = null;
+$('file').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  if (uploadURL) URL.revokeObjectURL(uploadURL);
+  uploadURL = URL.createObjectURL(f);
+  $('fileLabel').firstChild.textContent = '✅ ' + (f.name.length>28 ? f.name.slice(0,25)+'…' : f.name) + ' — tap to change';
+  vid.srcObject = null; vid.src = uploadURL; vid.muted = false; vid.load();
+  vid.onloadeddata = () => { vid.currentTime = 0.05; setTimeout(drawIdle, 150); };
+  updateGo();
+};
+
+/* ================= Face AI (MediaPipe, runs in browser) ================= */
+let landmarker = null;
+(async () => {
+  try {
+    const { FaceLandmarker, FilesetResolver } = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');
+    const files = await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+    const opts = d => ({ baseOptions:{ modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task', delegate:d },
+      runningMode:'VIDEO', numFaces:1, outputFaceBlendshapes:true, outputFacialTransformationMatrixes:true });
+    try { landmarker = await FaceLandmarker.createFromOptions(files, opts('GPU')); }
+    catch { landmarker = await FaceLandmarker.createFromOptions(files, opts('CPU')); }
+    setStatus('Ready! Pick a question and press Start.');
+  } catch (e) {
+    console.error(e); setStatus('⚠️ Could not load face AI. Check internet and reload.');
+  }
+  updateGo();
+})();
+function setStatus(t){ $('status').textContent = t; }
+function updateGo(){
+  const ok = landmarker && (mode==='live' || uploadURL);
+  $('go').disabled = !ok && !running;
+}
+
+/* ================= Session state ================= */
+let running = false, phase = 'idle', t0 = 0, stream = null, raf = 0, frameN = 0;
+let audioCtx = null, mediaSrc = null, srcNode = null, analyser = null, recDest = null, abuf = null;
+let recorder = null, recChunks = [], recURL = null, recExt = 'webm';
+let recog = null, caption = '', lastFinalWords = [];
+let S; // per-session data
+const LIVE_MAX = 60;
+
+function newSession(){
+  return {
+    events:[], popups:[], score:0, final:0,
+    base:{n:0, brow:0, browOut:0, press:0, roll:0, yaw:0, pitches:[]},
+    face:null, faceBox:null, pts:null, bs:{}, roll:0, yaw:0,
+    blinkClosed:false, blinks:[], cool:{}, hold:{},
+    pitch:0, pitchHist:[], basePitch:0, pitchPct:0,
+    voiced:false, lastVoice:-1, speechStart:-1, silenceFrom:-1, pauses:0,
+    noFace:0, thumbs:0
+  };
+}
+const elapsed = () => (performance.now() - t0)/1000;
+const mmss = s => { s=Math.max(0,Math.floor(s)); return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); };
+
+/* ================= Events (the "tells") ================= */
+const TELLS = {
+  brow:   {e:'🤨', name:'Eyebrows jumped',  line:'Surprised by your own answer?', w:6, cd:4},
+  lips:   {e:'😬', name:'Lips pressed tight',line:'Holding the truth inside?',     w:7, cd:5},
+  gaze:   {e:'👀', name:'Eyes looked away',  line:'Searching for a story?',        w:6, cd:4},
+  tilt:   {e:'🙃', name:'Head tilt',         line:'Thinking very hard…',           w:4, cd:5},
+  turn:   {e:'↩️', name:'Turned away',       line:'Escaping the question?',        w:5, cd:5},
+  blink:  {e:'😵', name:'Blink storm',       line:'Eyes working overtime',         w:7, cd:8},
+  smile:  {e:'😏', name:'Half smile',        line:'Hiding a giggle?',              w:4, cd:6},
+  pitch:  {e:'🎵', name:'Voice went up',     line:'Pitch jumped',                  w:6, cd:4},
+  pause:  {e:'⏸️', name:'Long pause',        line:'Loading excuse…',               w:5, cd:3},
+  filler: {e:'🗣️', name:'Filler word',       line:'',                              w:3, cd:1.5},
+  swear:  {e:'🙏', name:'Over-promising',    line:'“Trust me” — famous last words',w:9, cd:2},
+  repeat: {e:'🔁', name:'Repeated word',     line:'Buying time?',                  w:4, cd:2},
+};
+const CALIB = 3;
+
+function fire(type, extra=''){
+  const t = elapsed(); if (t < CALIB) return;
+  if (S.cool[type] && t - S.cool[type] < TELLS[type].cd) return;
+  S.cool[type] = t;
+  const T = TELLS[type];
+  const ev = {type, t, w:T.w, label:T.name, line: extra || T.line, emoji:T.e, thumb:null};
+  if (S.faceBox && S.thumbs < 60){ ev.thumb = snap(); S.thumbs++; }
+  S.events.push(ev);
+  S.popups.push({...ev, born:t});
+  if (S.popups.length > 3) S.popups.shift();
+}
+function snap(){
+  const b = S.faceBox, c = document.createElement('canvas'); c.width = c.height = 200;
+  const s = Math.max(b.w, b.h)*1.35, cx = b.x+b.w/2, cy = b.y+b.h/2;
+  c.getContext('2d').drawImage(stage, cx-s/2, cy-s/2, s, s, 0, 0, 200, 200);
+  return c.toDataURL('image/jpeg', .8);
+}
+function scoreNow(){
+  const raw = S.events.reduce((a,e)=>a+e.w,0);
+  const d = Math.max(elapsed()-CALIB, 5);
+  return Math.max(4, Math.min(96, 8 + 100*(1-Math.exp(-raw/(d*1.6+25)))));
+}
+
+/* ================= Face analysis ================= */
+function analyseFace(res){
+  const t = elapsed();
+  if (!res || !res.faceLandmarks || !res.faceLandmarks.length){ S.face=null; S.faceBox=null; S.pts=null; S.noFace++; return; }
+  S.noFace = 0;
+  const lm = res.faceLandmarks[0];
+  const bs = {}; (res.faceBlendshapes?.[0]?.categories||[]).forEach(c=>bs[c.categoryName]=c.score); S.bs = bs;
+  // map landmarks to stage coords (cover-crop + mirror for selfie)
+  const m = vmap(); const mirror = mode==='live';
+  let minX=1e9,minY=1e9,maxX=-1e9,maxY=-1e9; const pts = new Array(lm.length);
+  for (let i=0;i<lm.length;i++){
+    const x = m.dx + (mirror ? 1-lm[i].x : lm[i].x)*m.dw, y = m.dy + lm[i].y*m.dh;
+    pts[i]=[x,y]; if(x<minX)minX=x; if(x>maxX)maxX=x; if(y<minY)minY=y; if(y>maxY)maxY=y;
+  }
+  { let cx=0, cy=0; for (const i of [1,4,6,168]){ cx += (mirror?1-lm[i].x:lm[i].x); cy += lm[i].y; } cx/=4; cy/=4;
+    panX += (cx-panX)*0.08; panY += (cy-panY)*0.08; }
+  S.pts = pts; S.faceBox = {x:minX,y:minY,w:maxX-minX,h:maxY-minY};
+  // head pose
+  const md = res.facialTransformationMatrixes?.[0]?.data;
+  if (md){ S.roll = Math.atan2(md[1], md[0])*180/Math.PI; S.yaw = Math.asin(Math.max(-1,Math.min(1,-md[2])))*180/Math.PI; }
+  const brow = bs.browInnerUp||0, browOut = ((bs.browOuterUpLeft||0)+(bs.browOuterUpRight||0))/2;
+  const press = Math.max(((bs.mouthPressLeft||0)+(bs.mouthPressRight||0))/2, ((bs.mouthRollLower||0)+(bs.mouthRollUpper||0))/2);
+  // calibration = your "normal face"
+  if (t < CALIB){ const B=S.base; B.n++; const k=1/B.n;
+    B.brow+=(brow-B.brow)*k; B.browOut+=(browOut-B.browOut)*k; B.press+=(press-B.press)*k; B.roll+=(S.roll-B.roll)*k; B.yaw+=(S.yaw-B.yaw)*k; }
+  const B = S.base;
+  // blink
+  const blink = ((bs.eyeBlinkLeft||0)+(bs.eyeBlinkRight||0))/2;
+  if (!S.blinkClosed && blink > .55){ S.blinkClosed = true; S.blinks.push(t); }
+  else if (S.blinkClosed && blink < .35) S.blinkClosed = false;
+  S.blinks = S.blinks.filter(b=>t-b<20);
+  const bpm = S.blinks.length * (60/Math.min(20, Math.max(t,1)));
+  S.bpm = bpm;
+  if (t > 10 && bpm > 34) fire('blink');
+  if (t < CALIB) return;
+  if (brow - B.brow > .22 || browOut - B.browOut > .25) fire('brow');
+  hold('lips', press - B.press > .2 && press > .3, .5) && fire('lips');
+  const side = Math.max(((bs.eyeLookOutLeft||0)+(bs.eyeLookInRight||0))/2, ((bs.eyeLookInLeft||0)+(bs.eyeLookOutRight||0))/2);
+  const down = ((bs.eyeLookDownLeft||0)+(bs.eyeLookDownRight||0))/2;
+  hold('gaze', (side > .5 || (down > .6 && blink < .4)), .7) && fire('gaze');
+  const dRoll = Math.abs(S.roll - B.roll), dYaw = Math.abs(S.yaw - B.yaw);
+  hold('tilt', dRoll > 10, .4) && fire('tilt');
+  hold('turn', dYaw > 18, .5) && fire('turn');
+  const sl = bs.mouthSmileLeft||0, sr = bs.mouthSmileRight||0;
+  if (Math.abs(sl-sr) > .25 && Math.max(sl,sr) > .3) fire('smile');
+}
+function hold(k, cond, secs){
+  const t = elapsed();
+  if (!cond){ S.hold[k] = 0; return false; }
+  if (!S.hold[k]) S.hold[k] = t;
+  return t - S.hold[k] >= secs;
+}
+
+/* ================= Voice analysis (pitch + pauses) ================= */
+function analyseVoice(){
+  if (!analyser) return;
+  analyser.getFloatTimeDomainData(abuf);
+  const n = 1024; let rms = 0; for (let i=0;i<n;i++) rms += abuf[i]*abuf[i]; rms = Math.sqrt(rms/n);
+  const t = elapsed(); const voiced = rms > 0.012;
+  if (voiced){
+    if (S.speechStart < 0) S.speechStart = t;
+    if (S.silenceFrom > 0){ const gap = t - S.silenceFrom; if (gap > 1.3 && gap < 6 && S.lastVoice > 0){ S.pauses++; fire('pause', `Quiet for ${gap.toFixed(1)} s`); } }
+    S.silenceFrom = -1; S.lastVoice = t;
+    // autocorrelation pitch
+    const sr = audioCtx.sampleRate, minLag = Math.floor(sr/400), maxLag = Math.floor(sr/70);
+    let best = 0, lag = 0, e0 = 0; for (let i=0;i<n;i++) e0 += abuf[i]*abuf[i];
+    for (let L=minLag; L<=maxLag; L+=1){ let s=0; for (let i=0;i<n;i++) s += abuf[i]*abuf[i+L]; if (s>best){best=s;lag=L;} }
+    if (lag && best/e0 > .45){
+      const f = sr/lag; S.pitchHist.push(f); if (S.pitchHist.length>7) S.pitchHist.shift();
+      const med = [...S.pitchHist].sort((a,b)=>a-b)[S.pitchHist.length>>1]; S.pitch = med;
+      if (S.base.pitches.length < 40) { S.base.pitches.push(f); if (S.base.pitches.length===40){ const p=[...S.base.pitches].sort((a,b)=>a-b); S.basePitch=p[20]; } }
+      if (S.basePitch){ S.pitchPct = (med/S.basePitch-1)*100; hold('pitch', S.pitchPct > 15, .35) && fire('pitch', `Pitch jumped +${Math.round(S.pitchPct)}%`); }
+    }
+  } else {
+    if (S.lastVoice > 0 && S.silenceFrom < 0) S.silenceFrom = t;
+    S.hold.pitch = 0;
+  }
+  S.voiced = voiced; S.rms = rms;
+}
+
+/* ================= Words (live captions in the browser) ================= */
+const FILLERS = ['um','umm','uh','uhh','erm','hmm','like','you know','basically','actually','i mean','kind of','sort of',
+  'matlab','yaani','yani','wo','woh','مطلب','یعنی','وہ','اچھا','يعني','اممم','امم','طيب','بس'];
+const SWEARS = ['honestly','trust me','to be honest','i swear','believe me','wallah','wallahi','i promise','seriously','قسم','خدا کی قسم','والله','واللہ','صدق','صدقني','sach','qasam'];
+function startRecog(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR || mode!=='live') return;
+  recog = new SR(); recog.lang = $('lang').value; recog.continuous = true; recog.interimResults = true;
+  recog.onresult = e => {
+    let interim = '';
+    for (let i=e.resultIndex;i<e.results.length;i++){
+      const r = e.results[i], txt = r[0].transcript.trim();
+      if (r.isFinal) checkWords(txt); else interim = txt;
+      caption = (interim || txt);
+    }
+  };
+  recog.onend = () => { if (running && mode==='live') try{ recog.start(); }catch{} };
+  recog.onerror = () => {};
+  try { recog.start(); } catch {}
+}
+function checkWords(txt){
+  const low = ' '+txt.toLowerCase().replace(/[.,!?؟،]/g,' ')+' ';
+  for (const s of SWEARS) if (low.includes(' '+s+' ')) { fire('swear', `Said “${s}”`); break; }
+  for (const f of FILLERS){ const c = low.split(' '+f+' ').length-1; if (c>0){ fire('filler', `Said “${f}”${c>1?' ×'+c:''}`); break; } }
+  const w = low.trim().split(/\s+/);
+  for (let i=1;i<w.length;i++) if (w[i]===w[i-1] && w[i].length>1){ fire('repeat', `“${w[i]} ${w[i]}”`); break; }
+}
+
+/* ================= Drawing ================= */
+function rr(x,y,w,h,r){ ctx.beginPath(); ctx.roundRect(x,y,w,h,r); }
+let panX = 0.5, panY = 0.45;
+function vmap(){
+  const vw = vid.videoWidth||9, vh = vid.videoHeight||16;
+  const s = Math.max(VID.w/vw, VID.h/vh), dw = vw*s, dh = vh*s;
+  // follow the face: keep it centred inside the window
+  let dx = VID.x + VID.w/2 - panX*dw; dx = Math.min(VID.x, Math.max(VID.x+VID.w-dw, dx));
+  let dy = VID.y + VID.h*0.45 - panY*dh; dy = Math.min(VID.y, Math.max(VID.y+VID.h-dh, dy));
+  return {dx, dy, dw, dh};
+}
+function wrapText(text, x, y, maxW, lh, maxLines=2){
+  const words = text.split(' '); let line = '', lines = [];
+  for (const w of words){ const t = line ? line+' '+w : w; if (ctx.measureText(t).width > maxW && line){ lines.push(line); line = w; } else line = t; }
+  if (line) lines.push(line);
+  if (lines.length > maxLines){ lines = lines.slice(0,maxLines); lines[maxLines-1] += '…'; }
+  lines.forEach((l,i)=>ctx.fillText(l, x, y+i*lh)); return lines.length;
+}
+function header(){
+  ctx.fillStyle = '#F4F7FB'; ctx.fillRect(0,0,W,H);
+  const g = ctx.createLinearGradient(0,0,W,0); g.addColorStop(0,'#0EA5A4'); g.addColorStop(1,'#4F46E5');
+  ctx.fillStyle = g; rr(24,24,64,64,18); ctx.fill();
+  ctx.font = '38px system-ui'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('🤥',56,58);
+  ctx.textAlign='left'; ctx.textBaseline='alphabetic';
+  ctx.fillStyle='#0F172A'; ctx.font='900 36px system-ui'; ctx.fillText('LIE-O-METER',102,56);
+  ctx.fillStyle='#64748B'; ctx.font='600 19px system-ui'; ctx.fillText('by Dr. Muhammad Farooq',103,82);
+  // question banner
+  const q = $('question').value.trim() || (mode==='upload' ? 'Uploaded video' : '');
+  ctx.fillStyle='#fff'; ctx.shadowColor='rgba(15,23,42,.08)'; ctx.shadowBlur=14; rr(24,104,672,62,18); ctx.fill(); ctx.shadowBlur=0;
+  ctx.fillStyle='#4F46E5'; ctx.font='800 17px system-ui'; ctx.fillText('Q', 42, 141);
+  ctx.fillStyle='#0F172A'; ctx.font='700 22px system-ui'; wrapText(q, 66, 142, 610, 24, 1);
+}
+function drawVideoFrame(){
+  ctx.save(); rr(VID.x,VID.y,VID.w,VID.h,VID.r); ctx.clip();
+  ctx.fillStyle='#E2E8F0'; ctx.fillRect(VID.x,VID.y,VID.w,VID.h);
+  if (vid.readyState >= 2){
+    const m = vmap();
+    if (mode==='live'){ ctx.translate(m.dx*2+m.dw,0); ctx.scale(-1,1); }
+    ctx.drawImage(vid, m.dx, m.dy, m.dw, m.dh);
+  }
+  ctx.restore();
+}
+const DOTS = [70,63,105,66,107,336,296,334,293,300, 33,160,158,133,153,144, 362,385,387,263,373,380, 61,40,37,0,267,270,291,321,314,17,84,91, 1,4,5,195, 10,152,234,454,172,397,58,288];
+function drawOverlay(){
+  const t = elapsed();
+  ctx.save(); rr(VID.x,VID.y,VID.w,VID.h,VID.r); ctx.clip();
+  if (S && S.pts){
+    // tracking dots
+    ctx.fillStyle='rgba(14,165,164,.95)';
+    for (const i of DOTS){ const p=S.pts[i]; ctx.beginPath(); ctx.arc(p[0],p[1],3.2,0,7); ctx.fill(); }
+    // brow lines
+    const brow = (S.bs.browInnerUp||0) - S.base.brow > .22;
+    ctx.strokeStyle = brow ? '#FF5A5F' : 'rgba(79,70,229,.75)'; ctx.lineWidth=3;
+    for (const ln of [[70,63,105,66,107],[336,296,334,293,300]]){ ctx.beginPath(); ln.forEach((i,k)=>{const p=S.pts[i]; k?ctx.lineTo(p[0],p[1]-6):ctx.moveTo(p[0],p[1]-6);}); ctx.stroke(); }
+    // corner brackets
+    const b=S.faceBox, pad=22, x=b.x-pad, y=b.y-pad, w=b.w+pad*2, h=b.h+pad*2, L=34;
+    ctx.strokeStyle='#fff'; ctx.lineWidth=4;
+    [[x,y,1,1],[x+w,y,-1,1],[x,y+h,1,-1],[x+w,y+h,-1,-1]].forEach(([cx,cy,sx,sy])=>{ctx.beginPath();ctx.moveTo(cx+sx*L,cy);ctx.lineTo(cx,cy);ctx.lineTo(cx,cy+sy*L);ctx.stroke();});
+    // small tag
+    ctx.font='700 16px system-ui'; const tag = `tilt ${Math.round(S.roll-S.base.roll)}°`;
+    const tw = ctx.measureText(tag).width+16; ctx.fillStyle='rgba(15,23,42,.65)'; rr(x+w-tw, y-30, tw, 24, 8); ctx.fill();
+    ctx.fillStyle='#fff'; ctx.fillText(tag, x+w-tw+8, y-12);
+  }
+  // live pill + timer
+  if (phase==='run'){
+    ctx.fillStyle='rgba(255,255,255,.92)'; rr(VID.x+16, VID.y+16, 170, 40, 20); ctx.fill();
+    ctx.fillStyle = (Math.floor(t*2)%2) ? '#FF5A5F' : '#fca5a5'; ctx.beginPath(); ctx.arc(VID.x+38, VID.y+36, 8, 0, 7); ctx.fill();
+    ctx.fillStyle='#0F172A'; ctx.font='800 20px system-ui'; ctx.fillText((mode==='live'?'LIVE ':'SCAN ')+mmss(t), VID.x+54, VID.y+43);
+    if (t < CALIB){ banner('🧘 Learning your normal face… '+Math.ceil(CALIB-t), '#4F46E5'); }
+    else if (S.noFace > 15) banner('🙈 Face not found — come closer', '#F59E0B');
+  }
+  // event popups
+  if (S){
+    let yy = VID.y+74;
+    S.popups = S.popups.filter(p => t - p.born < 2.2);
+    for (const p of S.popups){
+      const a = Math.min(1, (2.2-(t-p.born))*2), s = Math.min(1,(t-p.born)*6);
+      ctx.globalAlpha = a; ctx.font='800 24px system-ui';
+      const txt = `${p.emoji} ${p.label}  +${p.w}`; const tw = ctx.measureText(txt).width+32;
+      ctx.fillStyle='#FF5A5F'; rr(VID.x+16-(1-s)*40, yy, tw, 46, 23); ctx.fill();
+      ctx.fillStyle='#fff'; ctx.fillText(txt, VID.x+32-(1-s)*40, yy+32); ctx.globalAlpha=1; yy += 56;
+    }
+  }
+  // caption
+  if (caption && phase==='run'){
+    ctx.font='700 24px system-ui';
+    const words = caption.split(' ').slice(-9).join(' ');
+    const tw = Math.min(VID.w-40, ctx.measureText(words).width+36);
+    ctx.fillStyle='rgba(15,23,42,.72)'; rr(VID.x+(VID.w-tw)/2, VID.y+VID.h-74, tw, 50, 14); ctx.fill();
+    ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.fillText(words, VID.x+VID.w/2, VID.y+VID.h-41, VID.w-60); ctx.textAlign='left';
+  }
+  ctx.restore();
+}
+function banner(text, color){
+  ctx.font='800 24px system-ui'; const tw = ctx.measureText(text).width+36;
+  ctx.fillStyle=color; rr(VID.x+(VID.w-tw)/2, VID.y+VID.h/2-28, tw, 56, 28); ctx.fill();
+  ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.fillText(text, VID.x+VID.w/2, VID.y+VID.h/2+9); ctx.textAlign='left';
+}
+function meterColor(p){ return p<30 ? '#10B981' : p<55 ? '#F59E0B' : p<75 ? '#F97316' : '#F43F5E'; }
+let shown = 8;
+function drawPanel(){
+  const y0 = 920;
+  ctx.fillStyle='#fff'; ctx.shadowColor='rgba(15,23,42,.08)'; ctx.shadowBlur=16; rr(24,y0,672,330,26); ctx.fill(); ctx.shadowBlur=0;
+  const target = S ? (phase==='run' && elapsed()<CALIB ? 8 : S.score) : 8;
+  shown += (target - shown)*0.08;
+  // meter
+  ctx.fillStyle='#64748B'; ctx.font='800 18px system-ui'; ctx.fillText('LIE METER', 50, y0+42);
+  ctx.fillStyle=meterColor(shown); ctx.font='900 64px system-ui'; ctx.textAlign='right'; ctx.fillText(Math.round(shown)+'%', 670, y0+66); ctx.textAlign='left';
+  const bx=50, by=y0+86, bw=620, bh=22;
+  const g = ctx.createLinearGradient(bx,0,bx+bw,0); g.addColorStop(0,'#10B981'); g.addColorStop(.45,'#F59E0B'); g.addColorStop(1,'#F43F5E');
+  ctx.fillStyle='#EEF2F7'; rr(bx,by,bw,bh,11); ctx.fill();
+  ctx.save(); rr(bx,by,bw*shown/100,bh,11); ctx.clip(); ctx.fillStyle=g; ctx.fillRect(bx,by,bw,bh); ctx.restore();
+  // stats
+  const st = [
+    ['VOICE', S && S.pitch ? Math.round(S.pitch)+' Hz' : '—', S && S.basePitch ? (S.pitchPct>=0?'+':'')+Math.round(S.pitchPct)+'%' : 'learning'],
+    ['BLINKS', S && S.bpm!=null && elapsed()>4 ? Math.round(S.bpm)+'/min' : '—', 'normal 15–20'],
+    ['HEAD TILT', S && S.pts ? Math.abs(Math.round(S.roll-S.base.roll))+'°' : '—', 'from normal'],
+    ['PAUSES', S ? String(S.pauses) : '0', 'over 1.3 s'],
+  ];
+  st.forEach((s,i)=>{ const x = 50+i*158, y=y0+140;
+    ctx.fillStyle='#F8FAFC'; rr(x,y,146,92,16); ctx.fill();
+    ctx.fillStyle='#64748B'; ctx.font='800 14px system-ui'; ctx.fillText(s[0], x+14, y+26);
+    ctx.fillStyle='#0F172A'; ctx.font='900 27px system-ui'; ctx.fillText(s[1], x+14, y+60, 124);
+    ctx.fillStyle='#94A3B8'; ctx.font='600 13px system-ui'; ctx.fillText(s[2], x+14, y+80, 124);
+  });
+  // signal chips
+  const t = S ? elapsed() : 0;
+  const chips = [['Brows',['brow']],['Lips',['lips','smile']],['Eyes',['gaze','blink']],['Head',['tilt','turn']],['Voice',['pitch','pause']],['Words',['filler','swear','repeat']]];
+  chips.forEach((c,i)=>{ const x=50+i*104, y=y0+252;
+    const hot = S && c[1].some(k => S.cool[k] && t - S.cool[k] < 1.5);
+    ctx.fillStyle = hot ? '#FF5A5F' : '#EEF2F7'; rr(x,y,96,38,19); ctx.fill();
+    ctx.fillStyle = hot ? '#fff' : '#475569'; ctx.font='800 16px system-ui'; ctx.textAlign='center'; ctx.fillText(c[0], x+48, y+25); ctx.textAlign='left';
+  });
+  ctx.fillStyle='#94A3B8'; ctx.font='600 15px system-ui'; ctx.textAlign='center';
+  ctx.fillText('For fun only — not a real lie detector', W/2, 1272); ctx.textAlign='left';
+}
+function drawIdle(){
+  if (running || phase==='done') return;
+  header(); drawVideoFrame();
+  if (vid.readyState < 2){
+    ctx.fillStyle='#94A3B8'; ctx.textAlign='center'; ctx.font='120px system-ui'; ctx.fillText('🤥', W/2, VID.y+VID.h/2-10);
+    ctx.font='800 28px system-ui'; ctx.fillStyle='#475569';
+    ctx.fillText(mode==='live' ? 'Press Start and answer the question' : 'Choose a video, then press Start', W/2, VID.y+VID.h/2+60);
+    ctx.textAlign='left';
+  }
+  S = null; drawPanel();
+}
+
+/* ================= Result card (end of video + share image) ================= */
+const VERDICTS = [[20,'Honest as a newborn','😇'],[40,'Mostly true','🙂'],[60,'Hmm… suspicious','🤨'],[80,'Something’s cooking','🍳'],[101,'Full Pinocchio mode','🤥']];
+const verdictOf = p => VERDICTS.find(v=>p<v[0]);
+function topMoments(){
+  const best = {};
+  for (const e of S.events) if (!best[e.type] || e.w > best[e.type].w) best[e.type] = e;
+  return Object.values(best).sort((a,b)=>b.w-a.w || a.t-b.t).slice(0,3);
+}
+function gaugeOn(c, cx, cy, r, p, lw){
+  c.lineCap='round'; c.lineWidth=lw; c.strokeStyle='#EEF2F7';
+  c.beginPath(); c.arc(cx,cy,r,Math.PI,2*Math.PI); c.stroke();
+  const g = c.createLinearGradient(cx-r,0,cx+r,0); g.addColorStop(0,'#10B981'); g.addColorStop(.5,'#F59E0B'); g.addColorStop(1,'#F43F5E');
+  c.strokeStyle=g; c.beginPath(); c.arc(cx,cy,r,Math.PI,Math.PI+Math.PI*p/100); c.stroke();
+  const a = Math.PI+Math.PI*p/100; c.fillStyle='#0F172A';
+  c.beginPath(); c.arc(cx+Math.cos(a)*r, cy+Math.sin(a)*r, lw*0.42, 0, 7); c.fill();
+}
+function drawEndCard(k){ // k = 0..1 animation
+  header();
+  const p = S.final*Math.min(1,k*1.6), v = verdictOf(S.final);
+  ctx.fillStyle='#fff'; ctx.shadowColor='rgba(15,23,42,.08)'; ctx.shadowBlur=16; rr(24,178,672,1072,26); ctx.fill(); ctx.shadowBlur=0;
+  ctx.textAlign='center';
+  ctx.fillStyle='#64748B'; ctx.font='800 24px system-ui'; ctx.fillText('FINAL LIE SCORE', W/2, 250);
+  gaugeOn(ctx, W/2, 560, 230, p, 44);
+  ctx.fillStyle=meterColor(p); ctx.font='900 120px system-ui'; ctx.fillText(Math.round(p)+'%', W/2, 545);
+  if (k > .6){ ctx.globalAlpha = Math.min(1,(k-.6)*4);
+    ctx.font='90px system-ui'; ctx.fillText(v[2], W/2, 690);
+    ctx.fillStyle='#0F172A'; ctx.font='900 42px system-ui'; ctx.fillText(v[1], W/2, 760);
+    const tm = topMoments(); ctx.textAlign='left';
+    tm.forEach((e,i)=>{ const y = 810+i*100; ctx.fillStyle='#F8FAFC'; rr(70,y,580,84,18); ctx.fill();
+      ctx.font='40px system-ui'; ctx.fillText(e.emoji, 92, y+56);
+      ctx.fillStyle='#0F172A'; ctx.font='800 26px system-ui'; ctx.fillText(e.label, 150, y+38, 380);
+      ctx.fillStyle='#64748B'; ctx.font='600 20px system-ui'; ctx.fillText(e.line, 150, y+66, 400);
+      ctx.fillStyle='#4F46E5'; ctx.font='800 20px system-ui'; ctx.textAlign='right'; ctx.fillText(mmss(e.t), 628, y+50); ctx.textAlign='left'; });
+    if (!tm.length){ ctx.textAlign='center'; ctx.fillStyle='#64748B'; ctx.font='700 26px system-ui'; ctx.fillText('No nervous signs found. Impressive! 😎', W/2, 860); }
+    ctx.globalAlpha=1; }
+  ctx.textAlign='center'; ctx.fillStyle='#4F46E5'; ctx.font='800 24px system-ui';
+  ctx.fillText('Test your friends 👉 ' + location.host + location.pathname.replace(/index\.html$/,''), W/2, 1180, 620);
+  ctx.fillStyle='#94A3B8'; ctx.font='600 18px system-ui'; ctx.fillText('For fun only — not a real lie detector', W/2, 1222);
+  ctx.textAlign='left';
+}
+
+/* ================= Main loop ================= */
+let lastVT = -1;
+function loop(){
+  if (!running) return;
+  frameN++;
+  const now = performance.now();
+  if (phase==='run'){
+    if (vid.readyState >= 2 && landmarker && vid.currentTime !== lastVT){
+      lastVT = vid.currentTime;
+      try { analyseFace(landmarker.detectForVideo(vid, now)); } catch(e){ console.warn(e); }
+    }
+    if (frameN % 2 === 0) analyseVoice();
+    S.score = scoreNow();
+    header(); drawVideoFrame(); drawOverlay(); drawPanel();
+    if (mode==='live' && elapsed() >= LIVE_MAX) stop();
+    if (mode==='upload' && vid.ended) stop();
+  } else if (phase==='card'){
+    const k = (now - S.cardT0)/2600;
+    drawEndCard(Math.min(1,k));
+    if (k >= 1.15){ phase='done'; finishRecording(); return; }
+  }
+  raf = requestAnimationFrame(loop);
+}
+
+/* ================= Start / Stop ================= */
+$('go').onclick = () => running ? stop() : start();
+async function start(){
+  if (!landmarker) return;
+  $('result').style.display='none';
+  S = newSession(); caption=''; shown = 8; lastVT = -1; panX = 0.5; panY = 0.45;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    await audioCtx.resume();
+    if (mode==='live'){
+      setStatus('Asking for camera & mic…');
+      stream = await navigator.mediaDevices.getUserMedia({ video:{facingMode:'user', width:{ideal:720}, height:{ideal:1280}}, audio:{echoCancellation:true, noiseSuppression:true} });
+      vid.src=''; vid.srcObject = stream; vid.muted = true;
+      await vid.play();
+      srcNode = audioCtx.createMediaStreamSource(stream);
+    } else {
+      vid.srcObject = null; if (vid.src !== uploadURL) vid.src = uploadURL; vid.muted = false; vid.currentTime = 0;
+      if (!mediaSrc) mediaSrc = audioCtx.createMediaElementSource(vid);
+      srcNode = mediaSrc; srcNode.connect(audioCtx.destination);
+      await vid.play();
+    }
+    analyser = audioCtx.createAnalyser(); analyser.fftSize = 2048; abuf = new Float32Array(analyser.fftSize);
+    srcNode.connect(analyser);
+    recDest = audioCtx.createMediaStreamDestination(); srcNode.connect(recDest);
+  } catch (e){
+    console.error(e);
+    setStatus(mode==='live' ? '⚠️ Camera/mic blocked. Allow them in browser settings and try again.' : '⚠️ Could not play this video. Try another file.');
+    cleanup(); return;
+  }
+  startRecording();
+  running = true; phase = 'run'; t0 = performance.now(); frameN = 0;
+  startRecog();
+  $('go').textContent = '■ Stop & get my score'; $('go').classList.add('stop'); $('go').disabled = false;
+  setStatus(mode==='live' ? 'Answer the question now… (max 60 s)' : 'Scanning the video…');
+  $('tabLive').disabled = $('tabUp').disabled = true;
+  raf = requestAnimationFrame(loop);
+}
+function stop(){
+  if (phase !== 'run') return;
+  S.final = Math.round(Math.max(4, Math.min(96, scoreNow() + (Math.random()*4-2))));
+  if (elapsed() < CALIB + 2) S.final = Math.min(S.final, 15);
+  phase = 'card'; S.cardT0 = performance.now();
+  try { recog && recog.stop(); } catch {} recog = null;
+  if (mode==='upload') vid.pause();
+  setStatus('Calculating…'); $('go').disabled = true;
+}
+function cleanup(){
+  if (stream){ stream.getTracks().forEach(t=>t.stop()); stream = null; }
+  try { srcNode && srcNode.disconnect(); } catch {}
+  srcNode = null; analyser = null;
+  running = false;
+  $('tabLive').disabled = $('tabUp').disabled = false;
+  $('go').textContent = '▶ Start'; $('go').classList.remove('stop'); updateGo();
+}
+
+/* ================= Recording the shareable clip ================= */
+function startRecording(){
+  recChunks = []; if (recURL){ URL.revokeObjectURL(recURL); recURL = null; }
+  try {
+    const cs = stage.captureStream(30);
+    recDest.stream.getAudioTracks().forEach(t=>cs.addTrack(t));
+    const types = ['video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
+    const mt = types.find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t));
+    recorder = new MediaRecorder(cs, mt ? {mimeType:mt, videoBitsPerSecond:4e6} : undefined);
+    recExt = (recorder.mimeType||'').includes('mp4') ? 'mp4' : 'webm';
+    recorder.ondataavailable = e => e.data.size && recChunks.push(e.data);
+    recorder.start(1000);
+  } catch(e){ console.warn('recording off', e); recorder = null; }
+}
+function finishRecording(){
+  const done = () => { cleanup(); showResult(); };
+  if (recorder && recorder.state !== 'inactive'){
+    recorder.onstop = () => { recURL = URL.createObjectURL(new Blob(recChunks, {type: recorder.mimeType||'video/webm'})); done(); };
+    recorder.stop();
+  } else done();
+}
+
+/* ================= Result screen ================= */
+function showResult(){
+  const p = S.final, v = verdictOf(p);
+  $('result').style.display='block';
+  $('verdict').textContent = v[2]+' '+v[1];
+  $('vq').textContent = $('question').value.trim() ? '“'+$('question').value.trim()+'”' : '';
+  const svg = $('gauge');
+  svg.innerHTML = `<defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#10B981"/><stop offset=".5" stop-color="#F59E0B"/><stop offset="1" stop-color="#F43F5E"/></linearGradient></defs>
+    <path d="M30 150 A120 120 0 0 1 270 150" fill="none" stroke="#EEF2F7" stroke-width="22" stroke-linecap="round"/>
+    <path id="garc" d="M30 150 A120 120 0 0 1 270 150" fill="none" stroke="url(#gg)" stroke-width="22" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/>`;
+  const t1 = performance.now();
+  (function anim(){ const k = Math.min(1,(performance.now()-t1)/1400), e = 1-Math.pow(1-k,3), x = p*e;
+    $('garc').setAttribute('stroke-dasharray', `${x} 100`); $('pct').textContent = Math.round(x)+'%'; $('pct').style.color = meterColor(x);
+    if (k<1) requestAnimationFrame(anim); })();
+  const tm = topMoments();
+  $('moments').innerHTML = tm.length ? tm.map(e => `<div class="m">${e.thumb?`<img src="${e.thumb}">`:`<div style="width:58px;height:58px;border-radius:12px;background:#EEF2F7;display:grid;place-items:center;font-size:28px">${e.emoji}</div>`}
+      <div><b>${e.emoji} ${e.label}</b><span>${esc(e.line)}</span></div><div class="t">${mmss(e.t)}</div></div>`).join('')
+    : '<div class="m"><div><b>😎 Nothing suspicious</b><span>Cool, calm and collected.</span></div></div>';
+  $('saveVid').disabled = !recURL;
+  setStatus('Done! Save your result or challenge a friend.');
+  $('result').scrollIntoView({behavior:'smooth', block:'start'});
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+async function shareOrDownload(blob, name, text){
+  const f = new File([blob], name, {type: blob.type});
+  if (navigator.canShare && navigator.canShare({files:[f]})){ try { await navigator.share({files:[f], text}); return; } catch(e){ if (e.name==='AbortError') return; } }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+}
+const shareText = () => `My Lie-o-Meter score: ${S.final}% ${verdictOf(S.final)[2]} — can you beat it? ${location.href}`;
+$('saveVid').onclick = async () => { if (!recURL) return; const b = await (await fetch(recURL)).blob(); shareOrDownload(b, `lie-o-meter-${S.final}.${recExt}`, shareText()); };
+$('saveImg').onclick = () => {
+  drawEndCard(1); // stage already shows the final card; redraw to be sure
+  stage.toBlob(b => shareOrDownload(b, `lie-o-meter-${S.final}.png`, shareText()), 'image/png');
+};
+$('shareLink').onclick = async () => {
+  const text = `I scored ${S.final}% on the Lie-o-Meter ${verdictOf(S.final)[2]} — let’s see if you can lie better than me 😄`;
+  if (navigator.share){ try { await navigator.share({title:'Lie-o-Meter', text, url: location.href}); return; } catch(e){ if (e.name==='AbortError') return; } }
+  try { await navigator.clipboard.writeText(text+' '+location.href); setStatus('✅ Link copied — paste it in WhatsApp!'); } catch { prompt('Copy this link:', location.href); }
+};
+$('again').onclick = () => {
+  phase = 'idle'; $('result').style.display='none';
+  if (mode==='live'){ $('dice').click(); }
+  if (mode==='upload' && uploadURL){ vid.currentTime = 0.05; }
+  window.scrollTo({top:0, behavior:'smooth'});
+  setTimeout(drawIdle, 120); setStatus('Ready! Press Start.');
+};
+
+drawIdle();
+</script>
+</body>
+</html>

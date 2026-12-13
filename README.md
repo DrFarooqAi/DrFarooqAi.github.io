@@ -6,6 +6,14 @@
 
 ---
 
+## 🤥 Lie-o-Meter · Just for Fun
+
+**Live App:** [https://drfarooqai.github.io/lie-meter/](https://drfarooqai.github.io/lie-meter/)
+
+Talk live on camera or upload a video and get a just-for-fun "lie score": face tracking (eyebrows, blinks, lips, gaze, head tilt), voice pitch and pauses, and live captions catching filler words. Shares a 9:16 result video or score card. Runs 100% in the browser, so no video is uploaded. Not a real lie detector.
+
+---
+
 ## 🫀 ECG Trainer · MI Module
 
 **Live App:** [https://drfarooqai.github.io/ecg-trainer/](https://drfarooqai.github.io/ecg-trainer/) · **Intro video:** [intro.mp4](https://drfarooqai.github.io/ecg-trainer/intro.mp4)
