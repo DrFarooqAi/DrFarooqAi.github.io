@@ -6,6 +6,14 @@
 
 ---
 
+## 🚨 LIE METER · One-Button Version
+
+**Live App:** [https://drfarooqai.github.io/liemeter/](https://drfarooqai.github.io/liemeter/)
+
+The dramatic, one-screen version: choose Upload video or Talk live, press the big red DETECT LIE button. 3-2-1 countdown, red face scan, heartbeat monitor, then a siren with a LIE DETECTED or TRUTH stamp and a shareable 9:16 video. Just for fun, runs fully in the browser.
+
+---
+
 ## 🤥 Lie-o-Meter · Just for Fun
 
 **Live App:** [https://drfarooqai.github.io/lie-meter/](https://drfarooqai.github.io/lie-meter/)

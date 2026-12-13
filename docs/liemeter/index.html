@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>LIE METER 🚨 by Dr. Muhammad Farooq</title>
+<meta name="description" content="Press the red button and find out if you are lying. Just for fun. Runs 100% on your phone.">
+<meta property="og:title" content="LIE METER 🚨 — press the red button">
+<meta property="og:description" content="Talk or upload a video. The Lie Meter decides: LIE or TRUTH? Just for fun, fully private.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚨</text></svg>">
+<style>
+  :root{ --red:#EF2B2D; --ink:#0F172A; --muted:#64748B; --line:#E2E8F0; --bg:#F5F7FB; }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic",sans-serif;overflow:hidden}
+  .app{height:100dvh;max-width:520px;margin:0 auto;display:flex;flex-direction:column;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+  header{display:flex;align-items:center;gap:8px;padding:2px 2px 8px}
+  header h1{margin:0;font-size:22px;font-weight:900;letter-spacing:-.3px}
+  header h1 span{color:var(--red)}
+  header .by{font-size:11px;color:var(--muted);font-weight:600}
+  header .fun{margin-left:auto;font-size:10.5px;font-weight:800;color:var(--red);background:#FFE7E7;padding:5px 9px;border-radius:999px}
+  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+  .tile{border:2px solid var(--line);background:#fff;border-radius:16px;padding:10px 8px;font-size:16px;font-weight:800;color:var(--ink);display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;transition:.15s}
+  .tile .ic{font-size:24px}
+  .tile.on{border-color:var(--red);background:#FFF1F1;color:#B91C1C;box-shadow:0 4px 14px rgba(239,43,45,.18)}
+  .tile:disabled{opacity:.45}
+  .stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+  canvas{height:100%;width:auto;max-width:100%;border-radius:22px;box-shadow:0 10px 30px rgba(15,23,42,.14);background:#fff}
+  .bottom{height:168px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+  .status{font-size:12.5px;color:var(--muted);font-weight:600;height:18px;margin-bottom:6px;text-align:center}
+  #go{width:116px;height:116px;border-radius:50%;border:6px solid #fff;cursor:pointer;color:#fff;font-weight:900;font-size:17px;line-height:1.1;letter-spacing:.5px;
+      background:radial-gradient(circle at 35% 30%,#FF7A7A,#EF2B2D 55%,#B91C1C);box-shadow:0 0 0 6px rgba(239,43,45,.18),0 12px 30px rgba(239,43,45,.45);animation:pulse 1.6s infinite}
+  #go:active{transform:scale(.95)}
+  #go:disabled{filter:grayscale(.6);opacity:.6;animation:none}
+  #go.stop{background:radial-gradient(circle at 35% 30%,#64748B,#334155 60%,#0F172A);box-shadow:0 0 0 6px rgba(15,23,42,.12),0 12px 30px rgba(15,23,42,.35);animation:none}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(239,43,45,.45),0 12px 30px rgba(239,43,45,.45)}70%{box-shadow:0 0 0 22px rgba(239,43,45,0),0 12px 30px rgba(239,43,45,.45)}100%{box-shadow:0 0 0 0 rgba(239,43,45,0),0 12px 30px rgba(239,43,45,.45)}}
+  .after{display:none;width:100%;gap:10px}
+  .after button{flex:1;border:0;border-radius:18px;padding:18px 10px;font-size:17px;font-weight:900;cursor:pointer}
+  .after .share{background:var(--red);color:#fff;box-shadow:0 8px 20px rgba(239,43,45,.35)}
+  .after .again{background:#fff;color:var(--ink);border:2px solid var(--line)}
+  .tiny{font-size:10.5px;color:#94A3B8;margin-top:8px;text-align:center}
+  input[type=file]{display:none}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div>
+      <h1>🚨 LIE <span>METER</span></h1>
+      <div class="by">by Dr. Muhammad Farooq</div>
+    </div>
+    <div class="fun">JUST FOR FUN</div>
+  </header>
+
+  <div class="tiles">
+    <button class="tile" id="tUp"><span class="ic">📁</span> Upload video</button>
+    <button class="tile" id="tLive"><span class="ic">🎙️</span> Talk live</button>
+  </div>
+  <input type="file" id="file" accept="video/*">
+
+  <div class="stage"><canvas id="stage" width="720" height="1280"></canvas></div>
+
+  <div class="bottom">
+    <div class="status" id="status">Loading lie-detecting AI…</div>
+    <button id="go" disabled>DETECT<br>LIE</button>
+    <div class="after" id="after">
+      <button class="share" id="share">📤 Share video</button>
+      <button class="again" id="again">🔄 Try again</button>
+    </div>
+    <div class="tiny">For fun only — not a real lie detector · nothing leaves your phone</div>
+  </div>
+</div>
+
+<video id="vid" playsinline webkit-playsinline style="display:none"></video>
+
+<script type="module">
+const $ = id => document.getElementById(id);
+const stage = $('stage'), ctx = stage.getContext('2d');
+const W = 720, H = 1280, vid = $('vid');
+const RED = '#EF2B2D';
+
+const QUESTIONS = [
+  "Did you eat the last piece of cake?", "Do you really go to the gym?",
+  "Are you really “5 minutes away”?", "Do you read the terms and conditions?",
+  "Did you stick to your diet today?", "Have you ever blamed traffic for waking up late?",
+  "Is your screen time under 3 hours?", "Did you really “forget” to reply?",
+  "Have you ever pretended to be busy at work?", "Do you sing in the shower?",
+  "Have you ever re-gifted a present?", "Did you finish all your work today?",
+  "Who is your favourite cousin?", "Have you ever laughed at a joke you didn’t get?"
+];
+let question = '';
+
+/* ---------- state ---------- */
+let mode = null;            // 'live' | 'upload'
+let phase = 'idle';         // idle | count | run | card | done
+let landmarker = null, stream = null, uploadURL = null;
+let audioCtx = null, mediaSrc = null, srcNode = null, analyser = null, recDest = null, abuf = null;
+let recorder = null, recChunks = [], recURL = null, recExt = 'webm';
+let recog = null, caption = '';
+let S = null, t0 = 0, countT0 = 0, cardT0 = 0, frameN = 0, lastVT = -1, nextBeat = 0, lastCount = -1;
+let panX = .5, panY = .45, shown = 8;
+const CALIB = 3, LIVE_MAX = 45;
+const elapsed = () => (performance.now() - t0) / 1000;
+const mmss = s => { s = Math.max(0, Math.floor(s)); return String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0'); };
+const setStatus = t => $('status').textContent = t;
+
+/* ---------- face AI ---------- */
+(async () => {
+  try {
+    const { FaceLandmarker, FilesetResolver } = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');
+    const files = await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+    const opts = d => ({ baseOptions:{ modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task', delegate:d },
+      runningMode:'VIDEO', numFaces:1, outputFaceBlendshapes:true, outputFacialTransformationMatrixes:true });
+    try { landmarker = await FaceLandmarker.createFromOptions(files, opts('GPU')); }
+    catch { landmarker = await FaceLandmarker.createFromOptions(files, opts('CPU')); }
+    $('go').disabled = false;
+    setStatus('Choose Upload or Talk live, then press the red button');
+  } catch (e) { console.error(e); setStatus('⚠️ Could not load. Check internet and reload.'); }
+})();
+
+/* ---------- audio ---------- */
+function ensureAudio(){
+  if (!audioCtx){
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    recDest = audioCtx.createMediaStreamDestination();
+  }
+  audioCtx.resume();
+}
+function tone(freq, start, dur, vol, type='sine', speaker=true, freqEnd=null){
+  if (!audioCtx) return;
+  const t = audioCtx.currentTime + start, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t); if (freqEnd) o.frequency.exponentialRampToValueAtTime(freqEnd, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(recDest); if (speaker) g.connect(audioCtx.destination);
+  o.start(t); o.stop(t + dur + .05);
+}
+const beep = (hi=false) => tone(hi ? 1320 : 880, 0, hi ? .45 : .18, .25, 'square');
+// heartbeat is kept out of the speaker in live mode so it does not disturb the mic
+const heartbeat = () => { const sp = mode !== 'live'; tone(62, 0, .14, .9, 'sine', sp, 40); tone(55, .18, .16, .7, 'sine', sp, 38); };
+function siren(){ for (let i=0;i<4;i++){ tone(650, i*.45, .45, .16, 'sawtooth', true, 1150); } }
+function chime(){ [523,659,784,1046].forEach((f,i)=>tone(f, i*.13, .35, .2, 'triangle')); }
+
+/* ---------- mode tiles ---------- */
+$('tUp').onclick = () => { if (busy()) return; $('file').click(); };
+$('file').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  stopCamera();
+  if (uploadURL) URL.revokeObjectURL(uploadURL);
+  uploadURL = URL.createObjectURL(f);
+  vid.srcObject = null; vid.src = uploadURL; vid.muted = false; vid.load();
+  vid.onloadeddata = () => { vid.currentTime = .05; };
+  setMode('upload'); question = '';
+  setStatus('✅ Video ready — press the red button');
+};
+$('tLive').onclick = async () => {
+  if (busy()) return;
+  ensureAudio();
+  setMode('live'); question = QUESTIONS[Math.floor(Math.random()*QUESTIONS.length)];
+  await openCamera();
+};
+function setMode(m){ mode = m; $('tUp').classList.toggle('on', m==='upload'); $('tLive').classList.toggle('on', m==='live'); resetToIdle(); }
+const busy = () => phase === 'count' || phase === 'run' || phase === 'card';
+async function openCamera(){
+  if (stream) return true;
+  try {
+    setStatus('Allow camera & mic…');
+    stream = await navigator.mediaDevices.getUserMedia({ video:{facingMode:'user', width:{ideal:720}, height:{ideal:1280}}, audio:{echoCancellation:true, noiseSuppression:true} });
+    vid.src = ''; vid.srcObject = stream; vid.muted = true; await vid.play();
+    setStatus('Answer the question… press the red button to start');
+    return true;
+  } catch (e) { console.error(e); setStatus('⚠️ Camera/mic blocked — allow them in browser settings'); return false; }
+}
+function stopCamera(){ if (stream){ stream.getTracks().forEach(t=>t.stop()); stream = null; vid.srcObject = null; } }
+
+/* ---------- red button ---------- */
+$('go').onclick = async () => {
+  if (phase === 'run') return finish();
+  if (phase === 'count') return;
+  ensureAudio();
+  if (!mode){ setMode('live'); question = QUESTIONS[Math.floor(Math.random()*QUESTIONS.length)]; }
+  if (mode === 'live' && !(await openCamera())) return;
+  if (mode === 'upload' && !uploadURL) return $('file').click();
+  // audio graph
+  try {
+    if (mode === 'live') srcNode = audioCtx.createMediaStreamSource(stream);
+    else { if (!mediaSrc) mediaSrc = audioCtx.createMediaElementSource(vid); srcNode = mediaSrc; srcNode.connect(audioCtx.destination); vid.pause(); vid.currentTime = 0; }
+    analyser = audioCtx.createAnalyser(); analyser.fftSize = 2048; abuf = new Float32Array(2048);
+    srcNode.connect(analyser); srcNode.connect(recDest);
+  } catch (e) { console.error(e); }
+  S = newSession(); caption = ''; shown = 8; lastVT = -1; lastCount = -1;
+  startRecording();
+  phase = 'count'; countT0 = performance.now();
+  $('tUp').disabled = $('tLive').disabled = true;
+  $('go').disabled = true; setStatus('Get ready…');
+};
+async function beginRun(){
+  phase = 'run'; t0 = performance.now(); frameN = 0; nextBeat = 0;
+  if (mode === 'upload'){ try { await vid.play(); } catch(e){ console.error(e); } }
+  startRecog();
+  $('go').disabled = false; $('go').classList.add('stop'); $('go').innerHTML = 'STOP';
+  setStatus(mode === 'live' ? 'Talk now… press STOP when done' : 'Scanning the video…');
+}
+function finish(){
+  if (phase !== 'run') return;
+  S.final = Math.round(Math.max(4, Math.min(96, scoreNow() + (Math.random()*4 - 2))));
+  if (elapsed() < CALIB + 2) S.final = Math.min(S.final, 20);
+  try { recog && recog.stop(); } catch {} recog = null;
+  if (mode === 'upload') vid.pause();
+  phase = 'card'; cardT0 = performance.now();
+  S.final >= 50 ? siren() : chime();
+  $('go').disabled = true; $('go').classList.remove('stop'); $('go').innerHTML = 'DETECT<br>LIE';
+  setStatus('');
+  if (navigator.vibrate) navigator.vibrate(S.final >= 50 ? [200,100,200,100,400] : [80]);
+}
+function showAfter(){
+  phase = 'done';
+  try { srcNode && srcNode.disconnect(); } catch {} srcNode = null; analyser = null;
+  $('go').style.display = 'none'; $('after').style.display = 'flex';
+  $('tUp').disabled = $('tLive').disabled = false;
+  setStatus(S.final >= 50 ? 'Caught you! 😄 Share it or try again' : 'Clean! 😇 Share it or try again');
+}
+function resetToIdle(){
+  phase = 'idle'; S = null;
+  $('after').style.display = 'none'; $('go').style.display = ''; $('go').disabled = !landmarker;
+}
+$('again').onclick = () => {
+  resetToIdle();
+  if (mode === 'live') question = QUESTIONS[Math.floor(Math.random()*QUESTIONS.length)];
+  if (mode === 'upload' && uploadURL) vid.currentTime = .05;
+  setStatus('Press the red button');
+};
+$('share').onclick = async () => {
+  const text = S.final >= 50 ? `🚨 LIE METER caught me: ${S.final}% LIE! Can you beat it?` : `✅ LIE METER says I'm honest (${S.final}%). Try it!`;
+  if (recURL){
+    const blob = await (await fetch(recURL)).blob();
+    const f = new File([blob], `lie-meter-${S.final}.${recExt}`, {type: blob.type});
+    if (navigator.canShare && navigator.canShare({files:[f]})){ try { await navigator.share({files:[f], text: text + ' ' + location.href}); return; } catch(e){ if (e.name === 'AbortError') return; } }
+    const a = document.createElement('a'); a.href = recURL; a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
+    setStatus('🎬 Video saved — post it!');
+  } else if (navigator.share){ try { await navigator.share({title:'LIE METER', text, url: location.href}); } catch {} }
+};
+
+/* ---------- recording ---------- */
+function startRecording(){
+  recChunks = []; if (recURL){ URL.revokeObjectURL(recURL); recURL = null; }
+  try {
+    const cs = stage.captureStream(30);
+    recDest.stream.getAudioTracks().forEach(t => cs.addTrack(t));
+    const types = ['video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
+    const mt = types.find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t));
+    recorder = new MediaRecorder(cs, mt ? {mimeType: mt, videoBitsPerSecond: 4e6} : undefined);
+    recExt = (recorder.mimeType || '').includes('mp4') ? 'mp4' : 'webm';
+    recorder.ondataavailable = e => e.data.size && recChunks.push(e.data);
+    recorder.start(1000);
+  } catch (e) { console.warn('recording off', e); recorder = null; }
+}
+function stopRecording(){
+  if (recorder && recorder.state !== 'inactive'){
+    recorder.onstop = () => { recURL = URL.createObjectURL(new Blob(recChunks, {type: recorder.mimeType || 'video/webm'})); showAfter(); };
+    recorder.stop();
+  } else showAfter();
+}
+
+/* ================= ENGINE: face, voice, words ================= */
+function newSession(){
+  return { events:[], popups:[], final:0, base:{n:0,brow:0,browOut:0,press:0,roll:0,yaw:0,pitches:[]},
+    faceBox:null, pts:null, bs:{}, roll:0, yaw:0, blinkClosed:false, blinks:[], bpm:null, cool:{}, hold:{},
+    pitch:0, pitchHist:[], basePitch:0, pitchPct:0, lastVoice:-1, silenceFrom:-1, noFace:0 };
+}
+const TELLS = {
+  brow:{e:'🤨',name:'Eyebrows jumped',w:6,cd:4}, lips:{e:'😬',name:'Lips pressed',w:7,cd:5},
+  gaze:{e:'👀',name:'Eyes looked away',w:6,cd:4}, tilt:{e:'🙃',name:'Head tilt',w:4,cd:5},
+  turn:{e:'↩️',name:'Turned away',w:5,cd:5}, blink:{e:'😵',name:'Blinking a lot',w:7,cd:8},
+  smile:{e:'😏',name:'Half smile',w:4,cd:6}, pitch:{e:'🎵',name:'Voice went up',w:6,cd:4},
+  pause:{e:'⏸️',name:'Long pause',w:5,cd:3}, filler:{e:'🗣️',name:'Filler word',w:3,cd:1.5},
+  swear:{e:'🙏',name:'Over-promising',w:9,cd:2}, repeat:{e:'🔁',name:'Repeated word',w:4,cd:2},
+};
+function fire(type, extra=''){
+  const t = elapsed(); if (t < CALIB || phase !== 'run') return;
+  if (S.cool[type] && t - S.cool[type] < TELLS[type].cd) return;
+  S.cool[type] = t;
+  const T = TELLS[type], ev = {type, t, w:T.w, label:T.name, extra, emoji:T.e, born:t};
+  S.events.push(ev); S.popups.push(ev); if (S.popups.length > 3) S.popups.shift();
+  tone(1500, 0, .07, .12, 'square', mode !== 'live');
+}
+function scoreNow(){
+  const raw = S.events.reduce((a,e)=>a+e.w,0), d = Math.max(elapsed()-CALIB, 5);
+  return Math.max(4, Math.min(96, 8 + 100*(1-Math.exp(-raw/(d*1.6+25)))));
+}
+function hold(k, cond, secs){
+  const t = elapsed(); if (!cond){ S.hold[k] = 0; return false; }
+  if (!S.hold[k]) S.hold[k] = t; return t - S.hold[k] >= secs;
+}
+function followFace(cx, cy){ const k = Math.abs(cx-panX) > .15 ? .3 : .08; panX += (cx-panX)*k; panY += (cy-panY)*k; }
+function idleFollow(now){ // keep the face centred even before scanning
+  if (!landmarker || vid.readyState < 2 || frameN % 6) return;
+  try { const r = landmarker.detectForVideo(vid, now); const lm = r.faceLandmarks?.[0]; if (!lm) return;
+    const mir = mode === 'live'; let cx=0, cy=0; for (const i of [1,4,6,168]){ cx += mir ? 1-lm[i].x : lm[i].x; cy += lm[i].y; }
+    panX = cx/4; panY = cy/4; } catch {}
+}
+function vmap(){
+  const vw = vid.videoWidth||9, vh = vid.videoHeight||16, s = Math.max(W/vw, H/vh), dw = vw*s, dh = vh*s;
+  let dx = W/2 - panX*dw; dx = Math.min(0, Math.max(W-dw, dx));
+  let dy = H*.42 - panY*dh; dy = Math.min(0, Math.max(H-dh, dy));
+  return {dx, dy, dw, dh};
+}
+function analyseFace(res){
+  const t = elapsed();
+  if (!res || !res.faceLandmarks || !res.faceLandmarks.length){ S.faceBox = null; S.pts = null; S.noFace++; return; }
+  S.noFace = 0;
+  const lm = res.faceLandmarks[0], bs = {};
+  (res.faceBlendshapes?.[0]?.categories||[]).forEach(c => bs[c.categoryName] = c.score); S.bs = bs;
+  const mirror = mode === 'live';
+  { let cx=0, cy=0; for (const i of [1,4,6,168]){ cx += mirror ? 1-lm[i].x : lm[i].x; cy += lm[i].y; } followFace(cx/4, cy/4); }
+  const m = vmap(); let a=1e9,b=1e9,c=-1e9,d=-1e9; const pts = new Array(lm.length);
+  for (let i=0;i<lm.length;i++){ const x = m.dx + (mirror?1-lm[i].x:lm[i].x)*m.dw, y = m.dy + lm[i].y*m.dh; pts[i]=[x,y]; if(x<a)a=x; if(x>c)c=x; if(y<b)b=y; if(y>d)d=y; }
+  S.pts = pts; S.faceBox = {x:a, y:b, w:c-a, h:d-b};
+  const md = res.facialTransformationMatrixes?.[0]?.data;
+  if (md){ S.roll = Math.atan2(md[1], md[0])*180/Math.PI; S.yaw = Math.asin(Math.max(-1,Math.min(1,-md[2])))*180/Math.PI; }
+  const brow = bs.browInnerUp||0, browOut = ((bs.browOuterUpLeft||0)+(bs.browOuterUpRight||0))/2;
+  const press = Math.max(((bs.mouthPressLeft||0)+(bs.mouthPressRight||0))/2, ((bs.mouthRollLower||0)+(bs.mouthRollUpper||0))/2);
+  const B = S.base;
+  if (t < CALIB){ B.n++; const k = 1/B.n; B.brow+=(brow-B.brow)*k; B.browOut+=(browOut-B.browOut)*k; B.press+=(press-B.press)*k; B.roll+=(S.roll-B.roll)*k; B.yaw+=(S.yaw-B.yaw)*k; }
+  const blink = ((bs.eyeBlinkLeft||0)+(bs.eyeBlinkRight||0))/2;
+  if (!S.blinkClosed && blink > .55){ S.blinkClosed = true; S.blinks.push(t); } else if (S.blinkClosed && blink < .35) S.blinkClosed = false;
+  S.blinks = S.blinks.filter(x => t-x < 20); S.bpm = S.blinks.length * (60/Math.min(20, Math.max(t,1)));
+  if (t > 10 && S.bpm > 34) fire('blink');
+  if (t < CALIB) return;
+  if (brow - B.brow > .22 || browOut - B.browOut > .25) fire('brow');
+  hold('lips', press - B.press > .2 && press > .3, .5) && fire('lips');
+  const side = Math.max(((bs.eyeLookOutLeft||0)+(bs.eyeLookInRight||0))/2, ((bs.eyeLookInLeft||0)+(bs.eyeLookOutRight||0))/2);
+  const down = ((bs.eyeLookDownLeft||0)+(bs.eyeLookDownRight||0))/2;
+  hold('gaze', side > .5 || (down > .6 && blink < .4), .7) && fire('gaze');
+  hold('tilt', Math.abs(S.roll-B.roll) > 10, .4) && fire('tilt');
+  hold('turn', Math.abs(S.yaw-B.yaw) > 18, .5) && fire('turn');
+  const sl = bs.mouthSmileLeft||0, sr = bs.mouthSmileRight||0;
+  if (Math.abs(sl-sr) > .25 && Math.max(sl,sr) > .3) fire('smile');
+}
+function analyseVoice(){
+  if (!analyser) return;
+  analyser.getFloatTimeDomainData(abuf);
+  const n = 1024; let e0 = 0; for (let i=0;i<n;i++) e0 += abuf[i]*abuf[i]; const rms = Math.sqrt(e0/n);
+  const t = elapsed();
+  if (rms > .012){
+    if (S.silenceFrom > 0){ const gap = t - S.silenceFrom; if (gap > 1.3 && gap < 6 && S.lastVoice > 0) fire('pause', `${gap.toFixed(1)} s`); }
+    S.silenceFrom = -1; S.lastVoice = t;
+    const sr = audioCtx.sampleRate, minL = Math.floor(sr/400), maxL = Math.floor(sr/70);
+    let best = 0, lag = 0;
+    for (let L=minL; L<=maxL; L++){ let s=0; for (let i=0;i<n;i++) s += abuf[i]*abuf[i+L]; if (s>best){best=s;lag=L;} }
+    if (lag && best/e0 > .45){
+      const f = sr/lag; S.pitchHist.push(f); if (S.pitchHist.length > 7) S.pitchHist.shift();
+      const med = [...S.pitchHist].sort((a,b)=>a-b)[S.pitchHist.length>>1]; S.pitch = med;
+      if (S.base.pitches.length < 40){ S.base.pitches.push(f); if (S.base.pitches.length === 40) S.basePitch = [...S.base.pitches].sort((a,b)=>a-b)[20]; }
+      if (S.basePitch){ S.pitchPct = (med/S.basePitch-1)*100; hold('pitch', S.pitchPct > 15, .35) && fire('pitch', `+${Math.round(S.pitchPct)}%`); }
+    }
+  } else { if (S.lastVoice > 0 && S.silenceFrom < 0) S.silenceFrom = t; S.hold.pitch = 0; }
+}
+const FILLERS = ['um','umm','uh','uhh','erm','hmm','like','you know','basically','actually','i mean','kind of','sort of','matlab','yaani','yani','مطلب','یعنی','وہ','اچھا','يعني','اممم','طيب'];
+const SWEARS = ['honestly','trust me','to be honest','i swear','believe me','wallah','wallahi','i promise','seriously','قسم','والله','واللہ','صدقني','qasam','sach'];
+function startRecog(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR || mode !== 'live') return;
+  const lang = (navigator.language||'en-US').toLowerCase();
+  recog = new SR(); recog.lang = lang.startsWith('ar') ? 'ar-SA' : lang.startsWith('ur') ? 'ur-PK' : 'en-US';
+  recog.continuous = true; recog.interimResults = true;
+  recog.onresult = e => { for (let i=e.resultIndex;i<e.results.length;i++){ const r = e.results[i], txt = r[0].transcript.trim(); if (r.isFinal) checkWords(txt); caption = txt; } };
+  recog.onend = () => { if (phase === 'run' && mode === 'live') try { recog.start(); } catch {} };
+  recog.onerror = () => {};
+  try { recog.start(); } catch {}
+}
+function checkWords(txt){
+  const low = ' ' + txt.toLowerCase().replace(/[.,!?؟،]/g,' ') + ' ';
+  for (const s of SWEARS) if (low.includes(' '+s+' ')){ fire('swear', `“${s}”`); break; }
+  for (const f of FILLERS) if (low.includes(' '+f+' ')){ fire('filler', `“${f}”`); break; }
+  const w = low.trim().split(/\s+/); for (let i=1;i<w.length;i++) if (w[i]===w[i-1] && w[i].length>1){ fire('repeat', `“${w[i]} ${w[i]}”`); break; }
+}
+
+/* ================= DRAWING ================= */
+function rr(x,y,w,h,r){ ctx.beginPath(); ctx.roundRect(x,y,w,h,r); }
+function pill(text, x, y, bg, fg, size=24, alignCenter=false){
+  ctx.font = `800 ${size}px system-ui`; const tw = ctx.measureText(text).width + size*1.4, h = size*1.9;
+  const xx = alignCenter ? x - tw/2 : x;
+  ctx.fillStyle = bg; rr(xx, y, tw, h, h/2); ctx.fill();
+  ctx.fillStyle = fg; ctx.textBaseline = 'middle'; ctx.fillText(text, xx + size*.7, y + h/2 + 1); ctx.textBaseline = 'alphabetic';
+  return tw;
+}
+function drawVideo(){
+  ctx.fillStyle = '#E8EDF4'; ctx.fillRect(0,0,W,H);
+  if (vid.readyState >= 2 && (mode === 'live' ? stream : uploadURL)){
+    const m = vmap(); ctx.save();
+    if (mode === 'live'){ ctx.translate(m.dx*2 + m.dw, 0); ctx.scale(-1, 1); }
+    ctx.drawImage(vid, m.dx, m.dy, m.dw, m.dh); ctx.restore(); return true;
+  }
+  return false;
+}
+function topBar(){
+  const g = ctx.createLinearGradient(0,0,0,170); g.addColorStop(0,'rgba(255,255,255,.92)'); g.addColorStop(1,'rgba(255,255,255,0)');
+  ctx.fillStyle = g; ctx.fillRect(0,0,W,170);
+  ctx.fillStyle = '#0F172A'; ctx.font = '900 38px system-ui'; ctx.fillText('🚨 LIE ', 28, 62);
+  const w = ctx.measureText('🚨 LIE ').width; ctx.fillStyle = RED; ctx.fillText('METER', 28 + w, 62);
+  ctx.fillStyle = '#475569'; ctx.font = '700 18px system-ui'; ctx.fillText('by Dr. Muhammad Farooq', 30, 88);
+  if (question){ ctx.font = '800 25px system-ui'; const t = '❓ ' + question; const tw = Math.min(664, ctx.measureText(t).width + 36);
+    ctx.fillStyle = 'rgba(255,255,255,.95)'; ctx.shadowColor = 'rgba(15,23,42,.15)'; ctx.shadowBlur = 12; rr((W-tw)/2, 106, tw, 54, 27); ctx.fill(); ctx.shadowBlur = 0;
+    ctx.fillStyle = '#0F172A'; ctx.textAlign = 'center'; ctx.fillText(t, W/2, 142, 640); ctx.textAlign = 'left'; }
+}
+const DOTS = [70,63,105,66,107,336,296,334,293,300,33,160,158,133,153,144,362,385,387,263,373,380,61,40,37,0,267,270,291,321,314,17,84,91,1,4,5,195,10,152,234,454,172,397,58,288];
+function faceOverlay(t){
+  if (!S || !S.pts) return;
+  const b = S.faceBox, pad = 26, x = b.x-pad, y = b.y-pad, w = b.w+pad*2, h = b.h+pad*2, L = 40;
+  // red scan line
+  const sy = y + ((t*0.9) % 1) * h;
+  const g = ctx.createLinearGradient(0, sy-40, 0, sy+4); g.addColorStop(0,'rgba(239,43,45,0)'); g.addColorStop(1,'rgba(239,43,45,.35)');
+  ctx.fillStyle = g; ctx.fillRect(x, sy-40, w, 44);
+  ctx.fillStyle = RED; ctx.fillRect(x, sy, w, 3);
+  // dots
+  ctx.fillStyle = 'rgba(255,255,255,.95)';
+  for (const i of DOTS){ const p = S.pts[i]; ctx.beginPath(); ctx.arc(p[0], p[1], 3.4, 0, 7); ctx.fill(); }
+  ctx.fillStyle = RED;
+  for (const i of [105,334,159,386,61,291]){ const p = S.pts[i]; ctx.beginPath(); ctx.arc(p[0], p[1], 5, 0, 7); ctx.fill(); }
+  // brackets
+  ctx.strokeStyle = RED; ctx.lineWidth = 6; ctx.lineCap = 'round';
+  [[x,y,1,1],[x+w,y,-1,1],[x,y+h,1,-1],[x+w,y+h,-1,-1]].forEach(([cx,cy,sx,sy2])=>{ ctx.beginPath(); ctx.moveTo(cx+sx*L,cy); ctx.lineTo(cx,cy); ctx.lineTo(cx,cy+sy2*L); ctx.stroke(); });
+  ctx.lineCap = 'butt';
+}
+function ecgShape(u){
+  const bump = (c, wdt, a) => a*Math.exp(-((u-c)**2)/(2*wdt*wdt));
+  return bump(.12,.025,.12) - bump(.28,.008,.15) + bump(.30,.009,1) - bump(.325,.01,.3) + bump(.55,.045,.25);
+}
+function meterCard(t){
+  const y0 = 1010;
+  ctx.fillStyle = 'rgba(255,255,255,.96)'; ctx.shadowColor = 'rgba(15,23,42,.18)'; ctx.shadowBlur = 20; rr(24, y0, 672, 246, 28); ctx.fill(); ctx.shadowBlur = 0;
+  const target = phase === 'run' && elapsed() > CALIB ? scoreNow() : 8; shown += (target - shown) * .08;
+  const col = shown < 30 ? '#10B981' : shown < 50 ? '#F59E0B' : shown < 70 ? '#F97316' : RED;
+  ctx.fillStyle = '#64748B'; ctx.font = '900 20px system-ui'; ctx.fillText('LIE LEVEL', 52, y0+44);
+  ctx.fillStyle = col; ctx.font = '900 74px system-ui'; ctx.textAlign = 'right'; ctx.fillText(Math.round(shown) + '%', 668, y0+76); ctx.textAlign = 'left';
+  const bx = 52, by = y0 + 96, bw = 616, bh = 26;
+  ctx.fillStyle = '#EEF2F7'; rr(bx, by, bw, bh, 13); ctx.fill();
+  const g = ctx.createLinearGradient(bx,0,bx+bw,0); g.addColorStop(0,'#10B981'); g.addColorStop(.45,'#F59E0B'); g.addColorStop(1,RED);
+  ctx.save(); rr(bx, by, Math.max(26, bw*shown/100), bh, 13); ctx.clip(); ctx.fillStyle = g; ctx.fillRect(bx, by, bw, bh); ctx.restore();
+  // heart monitor
+  const hr = Math.round(68 + shown*.75), per = 60/hr, ex = 52, ey = y0+150, ew = 450, eh = 76;
+  ctx.strokeStyle = RED; ctx.lineWidth = 3.5; ctx.beginPath();
+  for (let i=0;i<=150;i++){ const tt = t - (150-i)*.02; const u = ((tt % per) + per) % per / per; const yy = ey + eh*.7 - ecgShape(u)*eh*.75; const xx = ex + i*ew/150; i ? ctx.lineTo(xx,yy) : ctx.moveTo(xx,yy); }
+  ctx.stroke();
+  const beatK = 1 - Math.min(1, ((t % per) / per) * 4);
+  ctx.font = `${44 + beatK*12}px system-ui`; ctx.textAlign = 'center'; ctx.fillText('❤️', 560, y0+205); ctx.textAlign = 'left';
+  ctx.fillStyle = '#0F172A'; ctx.font = '900 30px system-ui'; ctx.fillText(hr, 604, y0+200);
+  ctx.fillStyle = '#94A3B8'; ctx.font = '700 15px system-ui'; ctx.fillText('BPM', 606, y0+220);
+  return hr;
+}
+function drawIdle(){
+  const has = drawVideo();
+  if (!has){
+    ctx.fillStyle = '#fff'; ctx.fillRect(0,0,W,H);
+    ctx.textAlign = 'center'; ctx.font = '150px system-ui'; ctx.fillText('🚨', W/2, 520);
+    ctx.fillStyle = '#0F172A'; ctx.font = '900 52px system-ui'; ctx.fillText('Are you lying?', W/2, 640);
+    ctx.fillStyle = '#64748B'; ctx.font = '700 28px system-ui';
+    ctx.fillText('1. Choose Upload or Talk live', W/2, 720); ctx.fillText('2. Press the big red button', W/2, 765);
+    ctx.textAlign = 'left';
+  }
+  topBar();
+  if (has){ pill('Ready — press the red button 👇', W/2, 1150, RED, '#fff', 28, true); }
+}
+function drawCount(now){
+  drawVideo(); topBar();
+  const k = (now - countT0)/1000, n = 3 - Math.floor(k);
+  if (n !== lastCount && n >= 1){ lastCount = n; beep(false); if (navigator.vibrate) navigator.vibrate(40); }
+  ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(0,0,W,H);
+  if (n >= 1){
+    const f = k % 1, r = 150 + (1-f)*20;
+    ctx.fillStyle = '#fff'; ctx.shadowColor = 'rgba(239,43,45,.5)'; ctx.shadowBlur = 40; ctx.beginPath(); ctx.arc(W/2, H/2-60, r, 0, 7); ctx.fill(); ctx.shadowBlur = 0;
+    ctx.fillStyle = RED; ctx.font = '900 190px system-ui'; ctx.textAlign = 'center'; ctx.fillText(n, W/2, H/2+5);
+    ctx.fillStyle = '#0F172A'; ctx.font = '900 34px system-ui'; ctx.fillText(mode === 'live' ? 'Look at the camera…' : 'Get ready…', W/2, H/2+180); ctx.textAlign = 'left';
+  } else { beep(true); beginRun(); }
+}
+function drawRun(now){
+  const t = elapsed();
+  drawVideo(); topBar(); faceOverlay(t);
+  // analysing chip
+  ctx.globalAlpha = (Math.floor(t*2.5) % 2) ? 1 : .55; pill('● ANALYZING ' + mmss(t), 28, 178, RED, '#fff', 22); ctx.globalAlpha = 1;
+  if (t < CALIB) pill('🧘 Reading your normal face… ' + Math.ceil(CALIB - t), W/2, 560, 'rgba(15,23,42,.78)', '#fff', 28, true);
+  else if (S.noFace > 15) pill('🙈 Face not found — come closer', W/2, 560, '#F59E0B', '#fff', 28, true);
+  // popups
+  let yy = 246; S.popups = S.popups.filter(p => t - p.born < 2.2);
+  for (const p of S.popups){
+    const a = Math.min(1, (2.2-(t-p.born))*2), s = Math.min(1, (t-p.born)*6);
+    ctx.globalAlpha = a; ctx.save(); ctx.translate(-(1-s)*60, 0);
+    pill(`${p.emoji} ${p.label}${p.extra ? ' ' + p.extra : ''}  +${p.w}`, 28, yy, '#fff', RED, 24);
+    ctx.restore(); ctx.globalAlpha = 1; yy += 58;
+  }
+  // red flash on every new tell
+  const lastEv = S.events[S.events.length-1];
+  if (lastEv && t - lastEv.t < .35){ ctx.strokeStyle = `rgba(239,43,45,${.8-(t-lastEv.t)*2})`; ctx.lineWidth = 26; ctx.strokeRect(0,0,W,H); }
+  // caption
+  if (caption){ ctx.font = '800 26px system-ui'; const words = caption.split(' ').slice(-8).join(' ');
+    const tw = Math.min(660, ctx.measureText(words).width + 40);
+    ctx.fillStyle = 'rgba(15,23,42,.72)'; rr((W-tw)/2, 930, tw, 56, 16); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText(words, W/2, 968, 620); ctx.textAlign = 'left'; }
+  const hr = meterCard(t);
+  // heartbeat sound
+  if (t >= nextBeat){ heartbeat(); nextBeat = t + 60/hr; }
+}
+function topMoments(){
+  const best = {}; for (const e of S.events) if (!best[e.type] || e.w > best[e.type].w) best[e.type] = e;
+  return Object.values(best).sort((a,b)=>b.w-a.w || a.t-b.t).slice(0,3);
+}
+function drawCard(now){
+  const k = (now - cardT0)/1000, lie = S.final >= 50;
+  const c1 = lie ? '#EF2B2D' : '#10B981', c2 = lie ? '#FF6B6B' : '#34D399';
+  ctx.fillStyle = (k < 1.6 && Math.floor(k*6) % 2) ? c2 : c1; ctx.fillRect(0,0,W,H);
+  // soft rays
+  ctx.save(); ctx.translate(W/2, 470); ctx.rotate(k*.3); ctx.fillStyle = 'rgba(255,255,255,.08)';
+  for (let i=0;i<12;i++){ ctx.rotate(Math.PI/6); ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(-60,-900); ctx.lineTo(60,-900); ctx.fill(); } ctx.restore();
+  ctx.fillStyle = '#fff'; ctx.font = '900 34px system-ui'; ctx.fillText('🚨 LIE METER', 28, 62);
+  ctx.font = '700 18px system-ui'; ctx.fillText('by Dr. Muhammad Farooq', 30, 90);
+  // stamp
+  const s = Math.max(1, 2.6 - k*5);
+  ctx.save(); ctx.translate(W/2, 430); ctx.scale(s, s); ctx.rotate(-.12);
+  ctx.fillStyle = '#fff'; ctx.shadowColor = 'rgba(0,0,0,.25)'; ctx.shadowBlur = 30; rr(-300, -150, 600, 300, 36); ctx.fill(); ctx.shadowBlur = 0;
+  ctx.strokeStyle = c1; ctx.lineWidth = 10; rr(-282, -132, 564, 264, 26); ctx.stroke();
+  ctx.fillStyle = c1; ctx.textAlign = 'center';
+  ctx.font = '900 62px system-ui'; ctx.fillText(lie ? 'LIE DETECTED' : 'TRUTH', 0, -50);
+  ctx.font = '900 130px system-ui'; ctx.fillText(Math.round(S.final * Math.min(1, k*2)) + '%', 0, 100);
+  ctx.restore();
+  ctx.textAlign = 'center'; ctx.fillStyle = '#fff';
+  ctx.font = '120px system-ui'; ctx.fillText(lie ? (S.final >= 75 ? '🤥' : '🤨') : (S.final < 30 ? '😇' : '🙂'), W/2, 730);
+  const v = lie ? (S.final >= 80 ? 'BIG LIAR ALERT!' : S.final >= 65 ? 'Caught lying!' : 'Probably lying…') : (S.final < 30 ? 'Totally honest' : 'Looks true');
+  ctx.font = '900 50px system-ui'; ctx.fillText(v, W/2, 810);
+  if (k > .8){
+    const tm = topMoments(); ctx.globalAlpha = Math.min(1, (k-.8)*3);
+    ctx.font = '800 24px system-ui'; ctx.fillText(tm.length ? 'What gave you away:' : 'No nervous signs found 😎', W/2, 880);
+    tm.forEach((e,i) => { ctx.fillStyle = 'rgba(255,255,255,.95)'; rr(110, 905 + i*76, 500, 62, 31); ctx.fill();
+      ctx.fillStyle = '#0F172A'; ctx.font = '800 26px system-ui'; ctx.fillText(`${e.emoji} ${e.label} · ${mmss(e.t)}`, W/2, 945 + i*76, 470); });
+    ctx.globalAlpha = 1;
+  }
+  ctx.fillStyle = '#fff'; ctx.font = '800 24px system-ui';
+  ctx.fillText('Test your friends 👉 ' + location.host + location.pathname.replace(/index\.html$/,''), W/2, 1192, 660);
+  ctx.font = '600 18px system-ui'; ctx.fillText('For fun only — not a real lie detector', W/2, 1232);
+  ctx.textAlign = 'left';
+  if (k > 3.2 && phase === 'card'){ phase = 'stopping'; stopRecording(); }
+}
+
+/* ================= LOOP ================= */
+function loop(){
+  const now = performance.now(); frameN++;
+  if (phase === 'idle'){ idleFollow(now); drawIdle(); }
+  else if (phase === 'count') drawCount(now);
+  else if (phase === 'run'){
+    if (vid.readyState >= 2 && landmarker && vid.currentTime !== lastVT){
+      lastVT = vid.currentTime; try { analyseFace(landmarker.detectForVideo(vid, now)); } catch(e){ console.warn(e); }
+    }
+    if (frameN % 2 === 0) analyseVoice();
+    drawRun(now);
+    if (mode === 'live' && elapsed() >= LIVE_MAX) finish();
+    if (mode === 'upload' && vid.ended) finish();
+  }
+  else if (phase === 'card' || phase === 'stopping' || phase === 'done') drawCard(now);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
