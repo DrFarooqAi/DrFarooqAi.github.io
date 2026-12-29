@@ -9,10 +9,19 @@
 <meta property="og:description" content="Not sure what to study? Discover the careers that fit you in 2 minutes. Free, no login.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://drfarooqai.github.io/career-path/">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<meta property="og:image" content="https://drfarooqai.github.io/career-path/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1f4fd1">
+<meta name="apple-mobile-web-app-title" content="Career Path">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="icons.css">
 <style>
+@font-face{font-family:Inter;src:url(fonts/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Plus Jakarta Sans";src:url(fonts/jakarta.woff2) format("woff2");font-weight:200 800;font-display:swap}
 :root{color-scheme:light;--bg:#ffffff;--ink:#0f1f3a;--soft:#5a6782;--blue:#1f4fd1;--blue2:#163a9e;--tint:#f2f5fc;--line:#e3e8f2;--yes:#10a37f;--no:#e5484d}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -46,6 +55,9 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:22px 0}
 .steps div{background:var(--tint);border-radius:14px;padding:14px 10px;text-align:center;font-size:13px;color:var(--soft)}
 .steps b{display:block;font:700 20px "Plus Jakarta Sans";color:var(--ink)}
+.saved{margin-top:12px;text-align:center}.saved button.ghost,.inst{width:100%}.inst{margin-top:12px}
+[hidden]{display:none!important}
+.link{background:none;color:var(--soft);font-size:14px;font-weight:500;min-height:44px;padding:8px 12px;text-decoration:underline}
 .name{width:100%;font:500 16px Inter;padding:14px 16px;border-radius:12px;border:1.5px solid var(--line);margin-bottom:12px}
 </style>
 <section class="screen on" id="home">
@@ -63,6 +75,11 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
     <div class="steps"><div><b>20</b>quick choices</div><div><b>2 min</b>to finish</div><div><b>Top 3</b>careers for you</div></div>
     <input class="name" id="nm" maxlength="20" placeholder="Your first name (optional)" autocomplete="given-name">
     <button class="main" id="go">Start the test <i class="fa-solid fa-arrow-right"></i></button>
+    <div class="saved" id="saved" hidden>
+      <button class="ghost" id="openlast"><i class="fa-solid fa-clock-rotate-left"></i> <span id="lastt"></span></button>
+      <button class="link" id="dellast">Delete my saved result</button>
+    </div>
+    <button class="ghost inst" hidden><i class="fa-solid fa-mobile-screen-button"></i> Install the app</button>
     <p class="brand">Career coach: <strong>Dr. Muhammad Farooq</strong><br>MSc, Artificial Intelligence in Healthcare | MBBS | Member, American Board of AI in Medicine</p>
   </div>
 </section>
@@ -175,6 +192,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
     <div class="box"><h3>Your interest breakdown</h3><div id="bars"></div></div>
     <div class="row"><button class="ghost" id="card"><i class="fa-regular fa-image"></i> Result card</button><button class="ghost" id="cplink"><i class="fa-solid fa-link"></i> Copy test link</button></div>
     <button class="ghost again" id="again" style="width:100%"><i class="fa-solid fa-rotate-left"></i> Take the test again</button>
+    <button class="ghost inst" hidden><i class="fa-solid fa-mobile-screen-button"></i> Install the app</button>
+    <p class="note" id="kept" hidden>Your result is saved on this phone or computer only.</p>
     <p class="brand">Career coach: <strong>Dr. Muhammad Farooq</strong><br>MSc, Artificial Intelligence in Healthcare | MBBS | Member, American Board of AI in Medicine</p>
   </div>
 </section>
@@ -191,6 +210,11 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
   <img id="cimg" alt="Your career profile card">
   <p>Press and hold the picture to save or share it.</p>
   <div class="row"><button class="main" id="dl">Save card</button><button class="ghost" id="mx">Close</button></div>
+</div></div>
+<div class="modal" id="how" role="dialog" aria-label="How to install the app"><div>
+  <h3 style="font-size:21px;margin:6px 0 14px">Install in 3 steps</h3>
+  <ol id="howl" style="text-align:start;margin:0 0 16px;padding-inline-start:24px;display:grid;gap:10px"></ol>
+  <button class="main" id="hx">Got it</button>
 </div></div>
 <div class="toast" id="toast"></div>
 
@@ -264,7 +288,7 @@ function startTT(){q=0;me.tt=[];show('tt');drawTT()}
 function drawTT(){const t=TT[q];$('ct2').textContent=`${q+1} of 5`;$('pb2').style.width=(q/5*100)+'%';
   $('pair').innerHTML=`<button class="opt" data-v="0"><i class="fa-solid ${t[0]}"></i>${t[1]}</button><button class="opt" data-v="1"><i class="fa-solid ${t[3]}"></i>${t[4]}</button>`;
   $('pair').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{me.tt.push(+b.dataset.v);q++;q<5?drawTT():show('study')})}
-document.querySelectorAll('.len').forEach(b=>b.onclick=()=>{me.study=+b.dataset.s;showResult()});
+document.querySelectorAll('.len').forEach(b=>b.onclick=()=>{me.study=+b.dataset.s;save();showResult()});
 
 // result
 const base=()=>SITE||location.href.split('#')[0];
@@ -312,7 +336,32 @@ $('dl').onclick=async()=>{try{const b=await (await fetch(cardURL)).blob();const 
   try{const a=document.createElement('a');a.href=cardURL;a.download='career-profile.png';a.click()}catch(e){}
   toast('If nothing saved, press and hold the picture')};
 $('cplink').onclick=async()=>{try{await navigator.clipboard.writeText(base());toast('Test link copied')}catch(e){toast(base())}};
-$('again').onclick=()=>show('home');
+$('again').onclick=()=>{drawSaved();show('home')};
+
+// saved result: stays in this browser only
+const KEY='career-path-last';
+function save(){try{localStorage.setItem(KEY,JSON.stringify({...me,at:Date.now()}));$('kept').hidden=false}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));return d&&Array.isArray(d.ans)&&d.ans.length===20&&Array.isArray(d.tt)&&d.tt.length===5&&[1,2,3].includes(d.study)?d:null}catch(e){return null}}
+function drawSaved(){const d=load();$('saved').hidden=!d;if(d)$('lastt').textContent=`See my last result (${new Date(d.at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})})`}
+$('openlast').onclick=()=>{const d=load();if(!d)return;me={name:clean(d.name),ans:d.ans,tt:d.tt,study:d.study};$('kept').hidden=false;showResult()};
+$('dellast').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}$('kept').hidden=true;drawSaved();toast('Saved result deleted')};
+drawSaved();
+
+// install as an app
+let ask=null;const inst=document.querySelectorAll('.inst');
+const isApp=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const android=/Android/.test(navigator.userAgent);
+const showInst=v=>inst.forEach(b=>b.hidden=!v);
+showInst(!isApp&&(ios||android));
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;showInst(!isApp)});
+addEventListener('appinstalled',()=>{ask=null;showInst(false);toast('App installed')});
+const HOW=ios?['Open this page in <b>Safari</b>, if it is not there already.','Tap the <b>Share</b> button <i class="fa-solid fa-arrow-up-from-bracket"></i>','Choose <b>Add to Home Screen</b>, then tap <b>Add</b>.']
+  :['Open this page in <b>Chrome</b>, if it is not there already.','Tap the menu <i class="fa-solid fa-ellipsis-vertical"></i> at the top right.','Choose <b>Add to Home screen</b> or <b>Install app</b>.'];
+$('howl').innerHTML=HOW.map(x=>`<li>${x}</li>`).join('');
+$('hx').onclick=()=>$('how').classList.remove('on');
+inst.forEach(b=>b.onclick=async()=>{if(!ask){$('how').classList.add('on');return}const a=ask;ask=null;a.prompt();const c=await a.userChoice;if(c.outcome!=='accepted')showInst(ios||android)});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 $('go').onclick=()=>{me.name=clean($('nm').value);startSwipe()};
 }
 </script>
