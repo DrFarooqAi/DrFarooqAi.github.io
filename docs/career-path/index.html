@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find Your Career Path</title>
+<meta name="description" content="Not sure what to study? Discover the careers that fit you in 2 minutes. Free, no login.">
+<meta property="og:title" content="Find Your Career Path">
+<meta property="og:description" content="Not sure what to study? Discover the careers that fit you in 2 minutes. Free, no login.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://drfarooqai.github.io/career-path/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+:root{color-scheme:light;--bg:#ffffff;--ink:#0f1f3a;--soft:#5a6782;--blue:#1f4fd1;--blue2:#163a9e;--tint:#f2f5fc;--line:#e3e8f2;--yes:#10a37f;--no:#e5484d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Plus Jakarta Sans",Inter,sans-serif;line-height:1.1;margin:0;letter-spacing:-.01em}
+button,a.btn{font:600 16px Inter,sans-serif;border:0;border-radius:12px;padding:14px 24px;min-height:50px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:10px}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.main{background:var(--blue);color:#fff;width:100%}.main:hover{background:var(--blue2)}
+.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.wa{background:#1fae5b;color:#fff;width:100%}
+.screen{display:none;min-height:100svh;flex-direction:column}.screen.on{display:flex}
+.wrap{width:100%;max-width:560px;margin:0 auto;padding:20px 16px 32px;flex:1;display:flex;flex-direction:column}
+.brand{margin-top:auto;padding-top:24px;text-align:center;font-size:13px;color:var(--soft)}.brand strong{color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<style>
+.hband{background:var(--blue);color:#fff;padding:36px 16px 96px}
+.hband .in{max-width:560px;margin:0 auto}
+.hband small{display:inline-block;background:rgba(255,255,255,.15);padding:5px 12px;border-radius:999px;font-weight:600;font-size:13px}
+.hband h1{font-size:clamp(36px,9vw,50px);margin:16px 0 12px}
+.hband p{font-size:18px;margin:0;opacity:.92}
+.preview{max-width:560px;margin:-70px auto 0;padding:0 16px;width:100%}
+.pv{background:#fff;border-radius:18px;box-shadow:0 18px 40px rgba(15,31,58,.14);padding:18px;display:grid;gap:10px}
+.pvrow{display:flex;align-items:center;gap:12px;font-weight:600;font-size:15px}
+.pvrow i.ic{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:var(--tint);color:var(--blue)}
+.pvrow span{flex:1}
+.pvrow .y{color:var(--yes)}.pvrow .n{color:var(--no)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:22px 0}
+.steps div{background:var(--tint);border-radius:14px;padding:14px 10px;text-align:center;font-size:13px;color:var(--soft)}
+.steps b{display:block;font:700 20px "Plus Jakarta Sans";color:var(--ink)}
+.name{width:100%;font:500 16px Inter;padding:14px 16px;border-radius:12px;border:1.5px solid var(--line);margin-bottom:12px}
+</style>
+<section class="screen on" id="home">
+  <div class="hband"><div class="in">
+    <small>Free career interest test</small>
+    <h1>Find Your Career Path</h1>
+    <p>Not sure what to study? Discover the careers that fit you in 2 minutes.</p>
+  </div></div>
+  <div class="preview"><div class="pv" aria-hidden="true">
+    <div class="pvrow"><i class="ic fa-solid fa-chart-line"></i><span>Analyse data to find answers</span><i class="fa-solid fa-circle-check y"></i></div>
+    <div class="pvrow"><i class="ic fa-solid fa-user-nurse"></i><span>Care for patients in a hospital</span><i class="fa-solid fa-circle-xmark n"></i></div>
+    <div class="pvrow"><i class="ic fa-solid fa-code"></i><span>Build an app people use daily</span><i class="fa-solid fa-circle-check y"></i></div>
+  </div></div>
+  <div class="wrap" style="flex:1">
+    <div class="steps"><div><b>20</b>quick choices</div><div><b>2 min</b>to finish</div><div><b>Top 3</b>careers for you</div></div>
+    <input class="name" id="nm" maxlength="20" placeholder="Your first name (optional)" autocomplete="given-name">
+    <button class="main" id="go">Start the test <i class="fa-solid fa-arrow-right"></i></button>
+    <p class="brand">Career coach: <strong>Dr. Muhammad Farooq</strong><br>MSc, Artificial Intelligence in Healthcare | MBBS | Member, American Board of AI in Medicine</p>
+  </div>
+</section>
+
+<!-- SWIPE -->
+<style>
+#swipe{background:var(--tint)}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.bar{flex:1;height:8px;background:#fff;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue);width:0;transition:width .3s}
+.count{font-weight:600;font-size:14px;color:var(--soft)}
+.ask{font:700 20px "Plus Jakarta Sans";text-align:center;margin:14px 0}
+.deck{position:relative;flex:1;min-height:340px;max-height:460px}
+.card{position:absolute;inset:0;background:#fff;border-radius:22px;box-shadow:0 14px 36px rgba(15,31,58,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px;touch-action:none;user-select:none;transition:transform .3s,opacity .3s;cursor:grab;border:2px solid transparent}
+.card.back{transform:scale(.95) translateY(14px);opacity:.6}
+.card .pic{width:120px;height:120px;border-radius:28px;display:grid;place-items:center;font-size:52px;margin-bottom:26px}
+.card p{font:700 clamp(22px,5.5vw,27px)/1.25 "Plus Jakarta Sans";margin:0}
+.card[data-h=yes]{border-color:var(--yes)}.card[data-h=no]{border-color:var(--no)}
+.card::after{position:absolute;top:18px;font:600 14px Inter;padding:5px 12px;border-radius:999px;opacity:0;transition:opacity .15s}
+.card[data-h=yes]::after{content:"Interested";left:18px;background:#e3f6ef;color:var(--yes);opacity:1}
+.card[data-h=no]::after{content:"Not for me";right:18px;background:#fde8e8;color:var(--no);opacity:1}
+.btns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:20px}
+.btns button{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
+.btns .no i{color:var(--no)}.btns .yes i{color:var(--yes)}
+.hint{text-align:center;font-size:13px;color:var(--soft);margin-top:10px}
+</style>
+<section class="screen" id="swipe"><div class="wrap">
+  <div class="top"><div class="bar"><i id="pb"></i></div><span class="count" id="ct">1 of 20</span></div>
+  <p class="ask">Would you enjoy doing this?</p>
+  <div class="deck" id="deck"></div>
+  <div class="btns"><button class="no" id="bn"><i class="fa-solid fa-xmark"></i> Not for me</button><button class="yes" id="by"><i class="fa-solid fa-check"></i> Interested</button></div>
+  <p class="hint">Tip: swipe right if interested, left if not</p>
+</div></section>
+
+<!-- THIS OR THAT -->
+<style>
+#tt{background:var(--tint)}
+#tt h2,#study h2{font-size:clamp(26px,7vw,34px);text-align:center;margin:18px 0 6px}
+#tt .sub,#study .sub{text-align:center;color:var(--soft);margin:0 0 22px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.opt{background:#fff;border:2px solid var(--line);border-radius:18px;min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font:700 18px/1.25 "Plus Jakarta Sans";color:var(--ink);padding:18px;text-align:center}
+.opt i{font-size:38px;color:var(--blue)}
+.opt:hover{border-color:var(--blue)}
+</style>
+<section class="screen" id="tt"><div class="wrap">
+  <div class="top"><div class="bar"><i id="pb2"></i></div><span class="count" id="ct2">1 of 5</span></div>
+  <h2>Which fits you better?</h2>
+  <p class="sub">Choose the one closer to you</p>
+  <div class="pair" id="pair"></div>
+</div></section>
+
+<!-- STUDY -->
+<style>
+#study{background:var(--tint)}
+.lens{display:grid;gap:12px}
+.len{background:#fff;border:2px solid var(--line);border-radius:16px;padding:16px 18px;display:flex;align-items:center;gap:16px;text-align:start;font:700 17px "Plus Jakarta Sans";color:var(--ink);justify-content:flex-start}
+.len i{width:44px;height:44px;border-radius:12px;background:var(--tint);color:var(--blue);display:grid;place-items:center;font-size:20px}
+.len small{display:block;font:500 14px Inter;color:var(--soft)}
+.len:hover{border-color:var(--blue)}
+</style>
+<section class="screen" id="study"><div class="wrap">
+  <h2>One last question</h2>
+  <p class="sub">How many years of study are you ready for?</p>
+  <div class="lens">
+    <button class="len" data-s="1"><i class="fa-solid fa-hourglass-start"></i><span>Short<small>2 to 4 years</small></span></button>
+    <button class="len" data-s="2"><i class="fa-solid fa-hourglass-half"></i><span>Medium<small>4 to 5 years</small></span></button>
+    <button class="len" data-s="3"><i class="fa-solid fa-hourglass-end"></i><span>Long, if it's worth it<small>6 years or more</small></span></button>
+  </div>
+</div></section>
+
+<!-- RESULT -->
+<style>
+.rhead{background:var(--blue);color:#fff;padding:32px 16px 84px}
+.rhead .in{max-width:560px;margin:0 auto}
+.rhead small{font-weight:600;font-size:14px;opacity:.85}
+.rhead h1{font-size:clamp(32px,8.5vw,46px);margin:8px 0 8px}
+.rhead .mix{font-size:16px;opacity:.92}
+.rbody{max-width:560px;margin:-56px auto 0;padding:0 16px 32px;width:100%}
+.box{background:#fff;border-radius:18px;box-shadow:0 12px 32px rgba(15,31,58,.1);padding:20px;margin-bottom:14px}
+.box h3{font-size:19px;margin-bottom:10px}
+.job{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-top:1px solid var(--line)}
+.job:first-of-type{border-top:0;padding-top:4px}
+.fit{flex:none;width:58px;height:58px;border-radius:14px;display:grid;place-items:center;font:800 17px "Plus Jakarta Sans";color:#fff;background:var(--blue)}
+.job h4{font-size:18px;margin:2px 0 4px}
+.job p{margin:0;color:var(--soft);font-size:15px}
+.pill{display:inline-flex;align-items:center;gap:6px;font:600 12px Inter;padding:3px 10px;border-radius:999px;margin:8px 6px 0 0}
+.sa{background:#e3f6ef;color:#0b7a5c}.lg{background:#fff4e0;color:#8a5a00}
+.tb{display:grid;grid-template-columns:130px minmax(0,1fr) 44px;gap:10px;align-items:center;margin:9px 0;font-weight:600;font-size:14px}
+.tb .t{height:10px;background:var(--tint);border-radius:99px;overflow:hidden}
+.tb .t i{display:block;height:100%;border-radius:99px}
+.tb em{font-style:normal;text-align:end;color:var(--soft)}
+.coach{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.coach .av{flex:none;width:52px;height:52px;border-radius:50%;background:var(--tint);color:var(--blue);display:grid;place-items:center;font-size:22px}
+.coach p{margin:0;font-size:14px;color:var(--soft)}.coach b{color:var(--ink);font-size:16px}
+.note{font-size:13px;color:var(--soft);text-align:center;margin:10px 0 0}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.again{margin-top:10px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:12px;font-weight:600;transition:transform .3s;z-index:9}
+.toast.on{transform:translateX(-50%)}
+</style>
+<section class="screen" id="result">
+  <div class="rhead"><div class="in"><small id="rwho">Your career profile</small><h1 id="rt"></h1><div class="mix" id="rmix"></div></div></div>
+  <div class="rbody">
+    <div class="box"><h3>Your top 3 careers</h3><div id="jobs"></div></div>
+    <div class="box">
+      <div class="coach"><div class="av"><i class="fa-solid fa-user-tie"></i></div><div><b>Talk to your career coach</b><p>Dr. Muhammad Farooq will review your result and guide your next step.</p></div></div>
+      <a class="btn wa" id="wa" href="#" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> Send details to career coach</a>
+      <p class="note">Opens WhatsApp with your result ready to send</p>
+    </div>
+    <div class="box"><h3>Your interest breakdown</h3><div id="bars"></div></div>
+    <div class="row"><button class="ghost" id="card"><i class="fa-regular fa-image"></i> Result card</button><button class="ghost" id="cplink"><i class="fa-solid fa-link"></i> Copy test link</button></div>
+    <button class="ghost again" id="again" style="width:100%"><i class="fa-solid fa-rotate-left"></i> Take the test again</button>
+    <p class="brand">Career coach: <strong>Dr. Muhammad Farooq</strong><br>MSc, Artificial Intelligence in Healthcare | MBBS | Member, American Board of AI in Medicine</p>
+  </div>
+</section>
+
+<!-- CARD MODAL -->
+<style>
+.modal{position:fixed;inset:0;background:rgba(15,31,58,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:8}
+.modal.on{display:flex}
+.modal>div{background:#fff;border-radius:18px;padding:16px;max-width:420px;width:100%;text-align:center}
+.modal img{width:100%;border-radius:12px;display:block;margin-bottom:12px}
+.modal p{margin:0 0 12px;color:var(--soft);font-size:14px}
+</style>
+<div class="modal" id="modal" role="dialog" aria-label="Your result card"><div>
+  <img id="cimg" alt="Your career profile card">
+  <p>Press and hold the picture to save or share it.</p>
+  <div class="row"><button class="main" id="dl">Save card</button><button class="ghost" id="mx">Close</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const SITE='https://drfarooqai.github.io/career-path/';
+const WA='966500968778';
+
+const T={B:{n:'Technical',c:'#1f4fd1',bg:'#e8eefc'},T:{n:'Analytical',c:'#6a45d8',bg:'#efeafc'},C:{n:'Creative',c:'#d9480f',bg:'#fdeee6'},H:{n:'Caring',c:'#c2255c',bg:'#fbe7ef'},L:{n:'Leadership',c:'#0b7285',bg:'#e3f4f6'},O:{n:'Organising',c:'#5c7a12',bg:'#eef4e0'}};
+const ORD='BTCHLO';
+
+const CARDS=[
+['B','fa-microchip','Design and repair machines or electronics'],['H','fa-user-nurse','Care for patients in a hospital'],['T','fa-virus','Investigate why diseases happen'],
+['C','fa-pen-nib','Design brands, logos and visuals'],['L','fa-scale-balanced','Argue a case with facts and evidence'],['O','fa-chart-line','Analyse data to find answers'],
+['T','fa-puzzle-piece','Solve complex problems with logic'],['B','fa-code','Build an app or website people use daily'],['H','fa-chalkboard-user','Teach and explain ideas to others'],
+['L','fa-rocket','Start and run your own business'],['C','fa-video','Create videos and digital content'],['O','fa-calendar-check','Plan and organise complex projects'],
+['T','fa-flask','Run experiments in a laboratory'],['L','fa-bullhorn','Persuade people to support an idea'],['B','fa-shield-halved','Protect computer systems from hackers'],
+['H','fa-hands-holding','Support people through personal problems'],['C','fa-building','Design buildings and spaces'],['O','fa-coins','Manage budgets and investments'],
+['T','fa-satellite','Research new discoveries in science'],['L','fa-people-group','Lead a team toward a goal']];
+
+const TT=[['fa-flask','Working in a lab','T','fa-briefcase','Working in an office','O'],['fa-users','Working with people','H','fa-laptop','Working with computers','B'],['fa-screwdriver-wrench','Building how it works','B','fa-palette','Designing how it looks','C'],['fa-flag','Leading the team','L','fa-list-check','Planning the details','O'],['fa-heart','Helping one person deeply','H','fa-lightbulb','Discovering something new','T']];
+
+const COMBO={BT:['Tech Innovator',['AI Engineer','Data Scientist','Biomedical Engineer']],BC:['Digital Designer',['Game Developer','UX/UI Designer','Architect']],BH:['Health-Tech Innovator',['Biomedical Engineer','Health Informatics Specialist','Physiotherapist']],BL:['Tech Leader',['Tech Entrepreneur','Product Manager','Cybersecurity Specialist']],BO:['Systems Specialist',['Cybersecurity Specialist','Software Engineer','Supply Chain Analyst']],TC:['Creative Analyst',['Architect','Data Visualization Designer','Science Journalist']],TH:['Healthcare Scientist',['Doctor','Pharmacist','Physiotherapist']],TL:['Strategic Thinker',['Lawyer','Economist','Management Consultant']],TO:['Data Strategist',['Data Scientist','Actuary','Financial Analyst']],CH:['Creative Communicator',['Art Therapist','Teacher','Educational Content Creator']],CL:['Brand Strategist',['Marketing Manager','Film & Media Producer','Tourism & Events Manager']],CO:['Design Planner',['Interior Designer','Event Planner','UX Researcher']],HL:['People Leader',['Psychologist','HR Manager','Social Entrepreneur']],HO:['Care Manager',['Healthcare Administrator','Nurse','Social Worker']],LO:['Business Strategist',['Financial Analyst','Project Manager','Entrepreneur']]};
+
+// [why, growing in Saudi Arabia, long study]
+const JOB={'AI Engineer':['Build the smart systems changing every industry',1,0],'Data Scientist':['Find answers hidden inside large amounts of data',1,0],'Biomedical Engineer':['Design medical devices and machines that save lives',0,0],'Game Developer':['Turn ideas into games played around the world',1,0],'UX/UI Designer':['Make apps and websites easy to use',0,0],'Architect':['Design the buildings and spaces people live in',1,1],'Health Informatics Specialist':['Connect technology and hospitals to improve care',1,0],'Physiotherapist':['Help people recover movement after injury',0,0],'Tech Entrepreneur':['Start a company that solves a real problem with technology',1,0],'Product Manager':['Decide what a product does and lead the team that builds it',0,0],'Cybersecurity Specialist':['Protect companies and countries from cyber attacks',1,0],'Software Engineer':['Write the code behind apps and websites',0,0],'Supply Chain Analyst':['Make sure products move around the world on time',1,0],'Data Visualization Designer':['Turn complex numbers into clear visuals',0,0],'Science Journalist':['Explain new discoveries to the public',0,0],'Doctor':['Diagnose and treat patients',1,1],'Pharmacist':['Be the medicine expert who keeps patients safe',0,1],'Lawyer':['Represent people and solve problems with the law',0,1],'Economist':['Study how money, jobs and countries grow',0,0],'Management Consultant':['Help organisations solve their hardest problems',0,0],'Actuary':['Use maths to measure risk in insurance and finance',0,0],'Financial Analyst':['Decide where money should be invested',0,0],'Art Therapist':['Use art to help people recover and feel better',0,0],'Teacher':['Shape the next generation through education',0,0],'Educational Content Creator':['Create lessons and videos that teach people online',0,0],'Marketing Manager':['Build brands and grow their customers',0,0],'Film & Media Producer':['Bring stories to life on screen',1,0],'Tourism & Events Manager':['Create experiences for visitors and guests',1,0],'Interior Designer':['Design spaces that are beautiful and practical',0,0],'Event Planner':['Plan large events where every detail matters',1,0],'UX Researcher':['Study how people use products and improve them',0,0],'Psychologist':['Help people understand their thoughts and feelings',0,1],'HR Manager':['Hire great people and help them grow at work',0,0],'Social Entrepreneur':['Build a business that serves the community',0,0],'Healthcare Administrator':['Manage hospitals and clinics so they run smoothly',1,0],'Nurse':['Provide hands-on care to patients every day',1,0],'Social Worker':['Support individuals and families through difficult times',0,0],'Project Manager':['Lead projects from plan to delivery',1,0],'Entrepreneur':['Start and grow your own business',1,0]};
+
+const $=id=>document.getElementById(id);
+const show=id=>{document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));scrollTo(0,0)};
+const clean=s=>(s||'').replace(/[^A-Za-z]/g,'').slice(0,20);
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2200)};
+
+let me={name:'',ans:[],tt:[],study:2};
+
+function analyse(d){
+  const s={},mx={};for(const k of ORD){s[k]=0;mx[k]=0}
+  CARDS.forEach((c,i)=>{mx[c[0]]+=2;if(d.ans[i])s[c[0]]+=2});
+  TT.forEach((q,i)=>{mx[q[2]]+=1;mx[q[5]]+=1;s[d.tt[i]?q[5]:q[2]]+=1});
+  const pct={};for(const k of ORD)pct[k]=Math.round(100*s[k]/mx[k]);
+  const rank=[...ORD].sort((a,b)=>pct[b]-pct[a]||s[b]-s[a]||ORD.indexOf(a)-ORD.indexOf(b));
+  const top=[rank[0],rank[1]].sort((a,b)=>ORD.indexOf(a)-ORD.indexOf(b));
+  const [title,jobs]=COMBO[top.join('')];
+  const base=Math.max(66,Math.min(97,Math.round(62+0.36*(pct[rank[0]]+pct[rank[1]])/2)));
+  return {pct,rank,title,jobs,fits:[base,base-4,base-8]};
+}
+
+// swipe
+let idx=0,busy=false;
+function startSwipe(){idx=0;me.ans=[];show('swipe');drawDeck()}
+function cardEl(c,back){const [t,ic,x]=c;const d=document.createElement('div');d.className='card'+(back?' back':'');
+  d.innerHTML=`<div class="pic" style="background:${T[t].bg};color:${T[t].c}"><i class="fa-solid ${ic}"></i></div><p>${x}</p>`;return d}
+function drawDeck(){const deck=$('deck');deck.innerHTML='';
+  $('ct').textContent=`${Math.min(idx+1,20)} of 20`;$('pb').style.width=(idx/20*100)+'%';
+  if(CARDS[idx+1])deck.appendChild(cardEl(CARDS[idx+1],true));
+  const top=cardEl(CARDS[idx]);deck.appendChild(top);drag(top)}
+function drag(el){let x0=null,dx=0;
+  el.onpointerdown=e=>{x0=e.clientX;dx=0;el.setPointerCapture(e.pointerId);el.style.transition='none'};
+  el.onpointermove=e=>{if(x0===null)return;dx=e.clientX-x0;el.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`;el.dataset.h=dx>40?'yes':dx<-40?'no':''};
+  el.onpointerup=el.onpointercancel=()=>{if(x0===null)return;x0=null;el.style.transition='';
+    if(Math.abs(dx)>90)decide(dx>0?1:0);else{el.style.transform='';el.dataset.h=''}}}
+function decide(v){if(busy||!$('swipe').classList.contains('on'))return;busy=true;
+  const top=$('deck').lastChild;top.dataset.h=v?'yes':'no';top.style.transform=`translateX(${v?130:-130}%) rotate(${v?16:-16}deg)`;top.style.opacity='0';
+  me.ans.push(v);idx++;
+  setTimeout(()=>{busy=false;idx<20?drawDeck():startTT()},260)}
+$('by').onclick=()=>decide(1);$('bn').onclick=()=>decide(0);
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')decide(1);if(e.key==='ArrowLeft')decide(0)});
+
+// this or that
+let q=0;
+function startTT(){q=0;me.tt=[];show('tt');drawTT()}
+function drawTT(){const t=TT[q];$('ct2').textContent=`${q+1} of 5`;$('pb2').style.width=(q/5*100)+'%';
+  $('pair').innerHTML=`<button class="opt" data-v="0"><i class="fa-solid ${t[0]}"></i>${t[1]}</button><button class="opt" data-v="1"><i class="fa-solid ${t[3]}"></i>${t[4]}</button>`;
+  $('pair').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{me.tt.push(+b.dataset.v);q++;q<5?drawTT():show('study')})}
+document.querySelectorAll('.len').forEach(b=>b.onclick=()=>{me.study=+b.dataset.s;showResult()});
+
+// result
+const base=()=>SITE||location.href.split('#')[0];
+const STUDY=['','Short (2 to 4 years)','Medium (4 to 5 years)','Long (6+ years)'];
+let last=null,cardURL='';
+function showResult(){
+  const r=analyse(me);const nm=me.name;last=r;
+  $('rwho').textContent=nm?`${nm}'s career profile`:'Your career profile';
+  $('rt').textContent=r.title;
+  $('rmix').textContent=`Strongest interests: ${T[r.rank[0]].n} and ${T[r.rank[1]].n}`;
+  $('jobs').innerHTML=r.jobs.map((j,i)=>{const [why,sa,lg]=JOB[j];
+    return `<div class="job"><div class="fit">${r.fits[i]}%</div><div><h4>${j}</h4><p>${why}</p>${sa?'<span class="pill sa"><i class="fa-solid fa-arrow-trend-up"></i> Growing in Saudi Arabia</span>':''}${lg&&me.study===1?'<span class="pill lg"><i class="fa-solid fa-hourglass-half"></i> Longer study path</span>':''}</div></div>`}).join('');
+  $('bars').innerHTML=r.rank.map(k=>`<div class="tb"><span>${T[k].n}</span><div class="t"><i style="width:${r.pct[k]}%;background:${T[k].c}"></i></div><em>${r.pct[k]}%</em></div>`).join('');
+  const liked=CARDS.filter((c,i)=>me.ans[i]).map(c=>c[2]);
+  const msg=[`Hi Dr. Farooq, I'd like career coaching.`,nm?`Name: ${nm}`:'',
+    `Career profile: ${r.title}`,
+    `Top careers: ${r.jobs.map((j,i)=>`${j} ${r.fits[i]}%`).join(', ')}`,
+    `Interests: ${r.rank.map(k=>`${T[k].n} ${r.pct[k]}%`).join(', ')}`,
+    `Study length: ${STUDY[me.study]}`,
+    `Interested in: ${liked.length?liked.join('; '):'none'}`].filter(Boolean).join('\n');
+  $('wa').href=`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
+  show('result')}
+
+// result card
+function wrap(ctx,txt,x,y,w,lh){const ws=txt.split(' ');let l='';for(const w2 of ws){const t=l?l+' '+w2:w2;if(ctx.measureText(t).width>w&&l){ctx.fillText(l,x,y);l=w2;y+=lh}else l=t}ctx.fillText(l,x,y);return y}
+async function makeCard(){try{await document.fonts.ready}catch(e){}
+  const r=last,nm=me.name;const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d');
+  x.fillStyle='#f2f5fc';x.fillRect(0,0,1080,1350);x.fillStyle='#1f4fd1';x.fillRect(0,0,1080,540);
+  x.fillStyle='#fff';x.textAlign='left';x.font='600 40px Inter, sans-serif';
+  x.fillText(nm?`${nm}'s career profile`:'My career profile',90,150);
+  x.font='800 100px "Plus Jakarta Sans", sans-serif';wrap(x,r.title,90,280,900,108);
+  x.font='500 40px Inter, sans-serif';x.fillText(`${T[r.rank[0]].n} + ${T[r.rank[1]].n}`,90,470);
+  x.fillStyle='#fff';x.beginPath();x.roundRect(60,600,960,540,36);x.fill();
+  x.fillStyle='#0f1f3a';x.font='700 44px "Plus Jakarta Sans", sans-serif';x.fillText('Top 3 careers',110,700);
+  r.jobs.forEach((j,i)=>{const y=820+i*120;x.fillStyle='#1f4fd1';x.beginPath();x.roundRect(110,y-62,120,86,20);x.fill();
+    x.fillStyle='#fff';x.font='800 38px "Plus Jakarta Sans", sans-serif';x.textAlign='center';x.fillText(r.fits[i]+'%',170,y-5);
+    x.fillStyle='#0f1f3a';x.textAlign='left';x.font='700 46px "Plus Jakarta Sans", sans-serif';x.fillText(j,265,y-4)});
+  x.textAlign='center';x.fillStyle='#0f1f3a';x.font='700 40px "Plus Jakarta Sans", sans-serif';x.fillText('Find Your Career Path',540,1225);
+  x.font='500 30px Inter, sans-serif';x.fillStyle='#5a6782';x.fillText('Career coach: Dr. Muhammad Farooq',540,1280);
+  cardURL=c.toDataURL('image/png');$('cimg').src=cardURL;$('modal').classList.add('on')}
+$('card').onclick=makeCard;
+$('mx').onclick=()=>$('modal').classList.remove('on');
+$('dl').onclick=async()=>{try{const b=await (await fetch(cardURL)).blob();const f=new File([b],'career-profile.png',{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'My career profile'});return}}catch(e){}
+  try{const a=document.createElement('a');a.href=cardURL;a.download='career-profile.png';a.click()}catch(e){}
+  toast('If nothing saved, press and hold the picture')};
+$('cplink').onclick=async()=>{try{await navigator.clipboard.writeText(base());toast('Test link copied')}catch(e){toast(base())}};
+$('again').onclick=()=>show('home');
+$('go').onclick=()=>{me.name=clean($('nm').value);startSwipe()};
+}
+</script>
+</body>
+</html>
