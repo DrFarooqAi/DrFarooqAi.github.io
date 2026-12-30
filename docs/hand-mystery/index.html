@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Hand Mystery</title>
+<meta name="claude:search" content="A private palm reading game that runs on your phone. You add a photo of each palm, the page finds the main lines, draws them and gives a direct reading, then you check marriage lines, child lines and signs by eye. It ends with a lesson about trusting AI. Bright gold, burgundy and green design.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Two photos of your palms. One reading. Your photos never leave your phone.">
+<meta name="theme-color" content="#F7B731">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+@font-face{font-family:Instrument;src:url(vendor/serif.woff2);font-display:swap}
+@font-face{font-family:Sans;src:url(vendor/sans400.woff2);font-weight:400;font-display:swap}
+@font-face{font-family:Sans;src:url(vendor/sans600.woff2);font-weight:600;font-display:swap}
+:root{color-scheme:light;--gold:#F7B731;--wine:#7B1433;--green:#0B7A4F;--ink:#35101C;--line:#E9D9DE;--soft:#FFF4D6}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.55 Sans,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Instrument,Georgia,serif;font-weight:400;line-height:1.05;margin:0;color:var(--wine);text-wrap:balance}
+h2{font-size:clamp(34px,9vw,52px)}
+p{margin:0}
+.w{max-width:1080px;margin:0 auto;padding-inline:20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:12px 26px;border:0;border-radius:8px;background:var(--green);color:#fff;font:600 18px/1.2 Sans,sans-serif;text-decoration:none;cursor:pointer}
+.btn.two{background:#fff;color:var(--wine);box-shadow:inset 0 0 0 2px var(--wine)}
+.btn:disabled{background:#D9D3D5;color:#6d5d63;cursor:not-allowed}
+:focus-visible{outline:3px solid #1557C0;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<style>
+.hero{background:var(--gold);overflow:hidden}
+.hero .w{display:grid;grid-template-columns:1fr;padding-top:26px}
+.hero h1{font-size:clamp(56px,17vw,118px);line-height:.9;letter-spacing:-.02em}
+.hero p{font-size:20px;line-height:1.4;max-width:23em;margin-top:16px}
+.hero svg{display:block;width:min(100%,430px);margin:18px auto -8px}
+.hero .cta{margin-top:22px}
+@media(min-width:820px){.hero .w{grid-template-columns:1.05fr 1fr;align-items:center;column-gap:40px;padding-top:0}.hero svg{margin:34px 0 -30px;width:100%}}
+</style>
+<header class="hero" id="top"><div class="w">
+ <div><h1>The Hand Mystery</h1>
+ <p>Two photos of your palms. This is your hand, and this is what it shows.</p>
+ <p class="cta"><a class="btn" href="#start" style="background:var(--wine)">Read my hands</a></p></div>
+ <svg id="hand" viewBox="-20 -190 640 720" role="img" aria-label="Drawing of an open palm with its four main lines marked"></svg>
+</div></header>
+
+<style>
+#start{padding-block:44px 52px}
+#start .lead{margin-top:12px;max-width:36em}
+.two-up{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:640px;margin-top:24px}
+.slot{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;aspect-ratio:3/4;border-radius:10px;background:var(--soft);box-shadow:inset 0 0 0 2px var(--gold);cursor:pointer;overflow:hidden;text-align:center;padding:12px}
+.slot input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.slot:focus-within{outline:3px solid #1557C0;outline-offset:3px}
+.slot svg{position:absolute;top:7%;left:12%;width:76%;height:56%}
+.slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.slot b{position:relative;font:400 27px/1 Instrument,Georgia,serif;color:var(--wine)}
+.slot span{position:relative;font-size:15px;margin-top:5px}
+.slot.full b,.slot.full span{display:none}
+.slot.full::after{content:attr(data-done);position:relative;background:#fff;color:var(--ink);font-size:15px;font-weight:600;border-radius:6px;padding:5px 11px}
+fieldset{border:0;margin:0;padding:0}.pick{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:22px}.pick legend{float:left;font-weight:600;width:100%}
+.pick label{position:relative}.pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}.pick span{display:flex;align-items:center;justify-content:center;min-height:48px;min-width:52px;padding:8px 18px;border-radius:8px;box-shadow:inset 0 0 0 2px var(--wine);color:var(--wine);font-weight:600}.pick input:checked+span{background:var(--wine);color:#fff}.pick input:focus-visible+span{outline:3px solid #1557C0;outline-offset:3px}
+.tips{margin:20px 0 0;padding-left:1.1em;max-width:34em}.tips li{margin:4px 0}
+#go{margin-top:22px;width:100%;max-width:640px}
+.small{font-size:15px;color:#6b4a55;margin-top:14px;max-width:40em}
+#msg{margin-top:18px;max-width:640px;background:#FDE9EE;color:var(--ink);border-radius:8px;padding:14px 16px}
+#busy{margin-top:18px;max-width:640px}#busy i{display:block;height:8px;border-radius:4px;background:var(--soft);overflow:hidden;margin-top:9px}#busy i::before{content:"";display:block;height:100%;width:var(--p,4%);background:var(--green);transition:width .3s}
+</style>
+<main>
+<section id="start"><div class="w">
+ <h2>Show me both palms</h2>
+ <p class="lead">The hand you write with shows what you made of yourself. The other hand shows what you were born with.</p>
+ <div class="two-up">
+  <label class="slot" id="sL" data-done="Tap to change"><b>Left palm</b><span>Add a photo</span><input type="file" accept="image/*" id="fL" aria-label="Photo of your left palm"></label>
+  <label class="slot" id="sR" data-done="Tap to change"><b>Right palm</b><span>Add a photo</span><input type="file" accept="image/*" id="fR" aria-label="Photo of your right palm"></label>
+ </div>
+ <fieldset class="pick" id="write"><legend>I write with my</legend><label><input type="radio" name="w" value="R" id="wR" checked><span>Right hand</span></label><label><input type="radio" name="w" value="L" id="wL"><span>Left hand</span></label></fieldset>
+ <ul class="tips"><li>Use daylight, with no flash.</li><li>Open your hand and keep it flat.</li><li>Show the whole hand, from wrist to fingertips.</li></ul>
+ <button class="btn" id="go" disabled>Add both photos to start</button>
+ <div id="busy" hidden role="status"><span id="busyT">Getting ready</span><i></i></div>
+ <div id="msg" hidden role="alert"></div>
+ <p class="small">Your photos never leave your phone. There is no sign-in and nothing is uploaded. This is a game, not medical advice or a real prediction.</p>
+</div></section>
+
+<style>
+#out{background:#fff}
+.type{background:var(--gold);padding-block:38px 40px}
+.type p{font-size:20px;margin-top:14px;max-width:32em}
+.type h2{font-size:clamp(46px,13vw,92px);line-height:.94}
+.plates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding-block:28px 6px;max-width:860px}
+.plates figure{margin:0}.plates canvas{width:100%;display:block;border-radius:8px;background:var(--soft)}
+.plates figcaption{font:400 21px/1.2 Instrument,Georgia,serif;color:var(--wine);margin-top:8px}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;padding-bottom:26px}.key i{display:inline-block;width:22px;height:5px;border-radius:3px;margin-right:7px;vertical-align:middle}
+</style>
+<section id="out" hidden>
+ <div class="type"><div class="w"><h2 id="tName" tabindex="-1"></h2><p id="tLine"></p></div></div>
+ <div class="w">
+  <div class="plates"><figure><canvas id="cL" width="560" height="740"></canvas><figcaption id="cpL"></figcaption></figure><figure><canvas id="cR" width="560" height="740"></canvas><figcaption id="cpR"></figcaption></figure></div>
+  <div class="key" id="key"></div>
+  <p id="note" class="small" style="margin:-10px 0 22px" hidden></p>
+  <p id="kind" class="kind"></p>
+ </div>
+<style>
+.kind{font-size:19px;max-width:34em;padding-bottom:30px}
+.rep{border-top:2px solid var(--wine);padding-block:34px 40px}
+.rep .lead{margin-top:10px;max-width:36em}
+.r{display:grid;grid-template-columns:minmax(0,1fr);gap:4px 28px;padding-block:17px;border-bottom:1px solid var(--line)}.r:last-child{border-bottom:0}
+.r h3{font-size:27px}.r h3 i{display:inline-block;width:20px;height:5px;border-radius:3px;margin-left:9px;vertical-align:middle}
+.r .v{font-size:18px;max-width:36em}
+@media(min-width:820px){.r{grid-template-columns:200px minmax(0,1fr)}}
+.q{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;align-items:start;margin-top:6px}.q svg{width:100%;border-radius:8px;display:block;background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+.q>div>p:first-child{font-size:16px;line-height:1.4}
+.ans{font-weight:600;font-size:18px;margin-top:12px;max-width:32em}.ans:empty{display:none}
+.q .pick{margin-top:10px;display:grid;grid-template-columns:repeat(var(--n,2),minmax(0,1fr));gap:8px;max-width:250px}.q .pick span{min-width:0;padding:8px 4px}
+.step{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}.step b{font-weight:600;font-size:16px;flex:1 0 100%;margin-bottom:-6px}.step output{min-width:1.4em;text-align:center;font:400 30px/1 Instrument,Georgia,serif;color:var(--wine)}
+.step button{width:46px;height:46px;border:0;border-radius:8px;background:var(--wine);color:#fff;font:600 24px/1 Sans,sans-serif;cursor:pointer}
+.year{padding-block:36px 40px}
+.sure p{margin-top:9px;max-width:38em}.sure b{color:var(--wine)}
+details{border-top:2px solid var(--wine);padding-block:18px}summary{font:400 27px/1.2 Instrument,Georgia,serif;color:var(--wine);cursor:pointer;min-height:44px}
+.signs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:14px;align-items:start}
+.signs button{display:flex;flex-direction:column;border:0;border-radius:10px;background:var(--soft);color:var(--ink);padding:0 0 12px;font:600 15px/1.3 Sans,sans-serif;text-align:left;cursor:pointer;overflow:hidden}
+.signs svg{width:100%;display:block}.signs span{padding:10px 12px 0}
+.signs button[aria-pressed=true]{background:var(--wine);color:#fff}.signs p{font-weight:400;padding:6px 12px 0}
+.rate{background:var(--gold);padding-block:38px 44px}.stars{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;max-width:520px;margin-top:20px}
+.stars button{min-height:64px;border:0;border-radius:8px;background:#fff;color:var(--ink);font:400 34px/1 Instrument,Georgia,serif;cursor:pointer}
+.stars button[aria-pressed=true]{background:var(--wine);color:#fff}
+.ends{display:flex;justify-content:space-between;max-width:520px;font-size:15px;margin-top:7px}
+.year{background:var(--soft)}.year p{font-size:21px;line-height:1.45;max-width:32em;margin-top:12px}
+</style>
+ <div class="w">
+  <section class="rep" aria-labelledby="hW"><h2 id="hW">Who you are</h2><div id="who"></div></section>
+  <section class="rep" aria-labelledby="hL"><h2 id="hL">Your life</h2><p class="lead">Some lines are too fine for a photo. Hold your writing hand near a window, tap what you see, and your answer appears.</p><div id="life"></div></section>
+ </div>
+ <div class="year"><div class="w"><h2>Your 2027</h2><p id="yText"></p></div></div>
+ <div class="w">
+  <section class="rep sure" style="border-top:0" aria-labelledby="hS"><h2 id="hS">How clear each one was</h2><div id="sure" role="status"></div></section>
+  <details><summary>More signs to look for</summary><p>Tap every sign you can find on your hand.</p><div class="signs" id="signs"></div></details>
+ </div>
+ <div class="rate"><div class="w"><h2>How true did that feel?</h2><p style="margin-top:12px">Pick a number. Then I will tell you a secret.</p>
+  <div class="stars" id="stars"></div><div class="ends" style=""><span>Not me at all</span><span>That is me</span></div></div></div>
+</section>
+
+<style>
+#truth{background:var(--green);color:#fff;padding-block:52px 56px}
+#truth h2{color:#fff;font-size:clamp(42px,12vw,84px);line-height:.96}
+#truth .t{max-width:33em;margin-top:22px;font-size:19px}#truth .t p+p{margin-top:14px}
+#truth .big{font:400 clamp(36px,10vw,64px)/1.02 Instrument,Georgia,serif;color:#FFD76A;margin:34px 0 0}
+#truth h3{color:#fff;font-size:30px;margin-top:36px}
+#truth ul{list-style:none;margin:12px 0 0;padding:0;max-width:33em}#truth li{padding:13px 0;border-top:1px solid rgba(255,255,255,.4);font-size:19px}
+#me{padding-block:48px}
+#me .g{display:grid;gap:30px 48px;grid-template-columns:minmax(0,1fr)}
+#me p{max-width:33em;margin-top:12px}
+.acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+#card{width:100%;max-width:380px;border-radius:10px;display:block}
+@media(min-width:820px){#me .g{grid-template-columns:minmax(0,1fr) 380px}}
+footer{border-top:2px solid var(--gold);padding-block:24px 40px;font-size:15px}footer p+p{margin-top:8px}footer a{color:var(--wine)}
+</style>
+<section id="truth" hidden><div class="w">
+ <h2 id="uHead" tabindex="-1"></h2>
+ <div class="t"><p>The lines are real. This page found them in your photos by itself. But the meanings are old palm reading rules, and nobody has ever proved them.</p>
+ <p>In 1948 a psychologist told his students they were each getting a personal profile. He secretly gave every one of them the same text. They scored it 4.26 out of 5.</p></div>
+ <p class="big">That is how convincing a machine can be. Now imagine it is your diagnosis.</p>
+ <h3>Ask three things before you trust health AI</h3>
+ <ul><li>Who tested it, and were the patients like me?</li><li>What happens when it is wrong?</li><li>Which doctor checks the answer?</li></ul>
+</div></section>
+<section id="me" hidden><div class="w g">
+ <div><h2>I made this to prove a point</h2>
+ <p>I am Dr. Muhammad Farooq, a physician who builds AI. AI in healthcare can do a lot of good, but only when someone checks it. I write about how to do that.</p>
+ <p class="small">MBBS, MSc Artificial Intelligence in Healthcare (Germany), CPHQ, Member of the American Board of AI in Medicine</p>
+ <div class="acts"><a class="btn" id="li" target="_blank" rel="noopener" href="https://www.linkedin.com/in/dr-muhammadfarooq/">Follow me on LinkedIn</a><button class="btn two" id="share">Share my card</button><button class="btn two" id="again">Read another hand</button></div>
+ <p class="small" id="shareMsg" role="status">Your card shows a drawing, never your palm photo. You can also press and hold the card to save it.</p></div>
+ <img id="card" alt="">
+</div></section>
+</main>
+<footer><div class="w">
+ <p id="inst" hidden><button class="btn two" id="install">Install as an app</button></p>
+ <p id="ios" hidden>To keep this as an app, tap Share, then Add to Home Screen.</p>
+ <p>Just for fun, between friends. If something about your health worries you, see a doctor.</p>
+</div></footer>
+<script src="palm.js"></script>
+<script src="reading.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
