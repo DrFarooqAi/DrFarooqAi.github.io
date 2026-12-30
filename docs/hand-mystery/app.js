@@ -56,6 +56,6 @@ function plate(cv,h,left){const x=cv.getContext('2d'),W=560,H=740,s=.94,ox=34,oy
 // the traced lines are drawn on the same two pictures at the top
 function trace(k,h){const s=$('s'+k),c=el('canvas');c.width=560;c.height=740;s.querySelectorAll('img,canvas').forEach(x=>x.remove());s.insertBefore(c,s.querySelector('b'));plate(c,h,k==='L')}
 function show(l,r){l.side='left';r.side='right';const R=READING.read(l,r);trace('L',l);trace('R',r);
- $('tName').textContent=R.name;$('tLine').textContent=R.sum;$('who').replaceChildren(...R.who.map(row));$('life').replaceChildren(...R.life.map(row));$('yText').textContent=R.year;
+ $('tName').textContent=R.name;$('tLine').textContent=R.sum;$('who').replaceChildren(...R.who.map(row));$('life').replaceChildren(...R.life.map(row));$('yText').textContent=R.year;$('year').replaceChildren(...R.months.map(row));
  $('out').hidden=false;$('start').scrollIntoView({behavior:RM?'auto':'smooth'});$('tName').focus({preventScroll:true})}
 if('serviceWorker'in navigator&&self===top&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});

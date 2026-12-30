@@ -53,8 +53,9 @@ header h1{font-size:clamp(44px,12vw,76px);line-height:.95;letter-spacing:-.02em}
 .r h3{font-size:27px}.r h3 i{display:inline-block;width:20px;height:5px;border-radius:3px;margin-left:9px;vertical-align:middle}
 .r p{font-size:18px;max-width:36em}
 @media(min-width:820px){.r{grid-template-columns:200px minmax(0,1fr)}}
-.year{background:var(--soft);padding-block:32px 36px}.year p{font-size:21px;line-height:1.45;max-width:32em;margin-top:12px}
+.year{background:var(--soft);padding-block:32px 36px}#yText{font-size:21px;line-height:1.45;max-width:32em;margin-top:12px}
 #tName:focus{outline:none}
+#year{margin-top:12px}#year .r{border-color:#e6cf9a}
 footer{padding-block:18px 32px}
 </style>
 <header><div class="w"><h1>The Hand Mystery</h1></div></header>
@@ -74,7 +75,7 @@ footer{padding-block:18px 32px}
   <section class="rep" aria-labelledby="hW"><h2 id="hW">Who you are</h2><div id="who"></div></section>
   <section class="rep" aria-labelledby="hL"><h2 id="hL">Your life</h2><div id="life"></div></section>
  </div>
- <div class="year"><div class="w"><h2>Your 2027</h2><p id="yText"></p></div></div>
+ <div class="year"><div class="w"><h2>Your 2027</h2><p id="yText"></p><div id="year"></div></div></div>
 </section>
 </main>
 <footer><div class="w"><p class="small">Just for fun. Your photos stay on your phone.</p></div></footer>

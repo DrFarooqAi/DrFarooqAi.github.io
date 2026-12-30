@@ -33,13 +33,35 @@ const TYPES={
  'steep-open':['The Restless Explorer','A new place or a new person pulls you out of your routine. Follow it, but keep one promise you have already made.','a restless person led by imagination'],
  one:['The All or Nothing','You pour yourself into one big thing this year and it moves. Leave some room for the people who are waiting for you.','a person who gives everything or nothing']};
 const ONE='Your head and heart work as one. When you want something, you want it completely. You are loyal, focused and stubborn. This line is a normal variation that many healthy people have.';
-/* your life: each answer comes from a line the page can see */
-const WORRY={straight:'You worry about facts, not feelings. Once you have a plan, you sleep well.',gentle:'Your mind rarely rests. You think a problem through many times before you speak about it.',steep:'You feel worry before it arrives. Most of what you fear never happens.'};
-const MONEY={straight:'You keep what comes in, and it grows. Slow and planned works best for you.',gentle:'Your money comes from your ideas. It arrives in waves, so save in the good months.',steep:'Money moves through your hands quickly. Save first, then spend.'};
-const FAMILY={joined:'Family is your centre. It shapes your big decisions.',open:'You love your family, but you make your big decisions yourself.'};
-const TRAVEL={wide:'Journeys are a big part of your life. One of them changes you.',mid:'You travel for a reason, and you always come back to your base.',close:'Your life grows close to home. Your roots are your strength.'};
-const MARRY={jupiter:'One strong bond. You choose carefully, and you stay.',between:'One deep love that shapes your life. Say what you feel more often.',saturn:'You need your own space in a marriage. With the right person, you stay for good.',one:'One great love. You give it everything.'};
-const CHILD={wide:'Children bring noise and joy into your life, and they are drawn to you.',mid:'You are patient with children. They trust you because you keep your word.',close:'You are close to children in a quiet way. You teach them by what you do.'};
+/* your life. The lines for marriage and children are too fine for a phone photo, so the numbers follow a fixed rule on the main lines. */
+const MORE={
+ heart:{jupiter:'You forgive small mistakes, but a broken promise stays with you for years. People feel safe with you because you do not change with the weather.',between:'When you are hurt, you go quiet instead of arguing. The people close to you have to learn to ask twice.',saturn:'You do not fall easily, and you do not chase. When you open the door to someone, it means a lot.'},
+ slope:{straight:'You notice details that others miss, and vague talk tires you. Your weak point is people who decide with their feelings.',gentle:'You can see the big picture and still finish the small work. Few people can do both.',steep:'You think in pictures and stories. Routine drains you, so keep some room for new things.'},
+ join:{joined:'You prepare more than you need to, and you wait for the right moment. Often the right moment was already there.',open:'You speak before others are ready, and you are usually right. Give people time to catch up.'},
+ life:{wide:'You recover quickly from bad days. Your danger is giving your time to everyone who asks.',mid:'You do not burn out, because you know when to stop. People rely on you more than they say.',close:'Crowds tire you, and a quiet evening fills you up again. You do your best work alone or with a few people you trust.'}};
+const WORRY={straight:'You worry about facts, not feelings. Once you have a plan, you sleep well. Unclear situations bother you more than bad news does.',gentle:'Your mind rarely rests. You think a problem through many times before you speak about it. Most people around you never know how much you carry.',steep:'You feel worry before it arrives. Your imagination paints the worst picture first. Most of what you fear never happens.'};
+const WORK={straight:'You do best where there are rules, numbers and clear results. People come to you when something must be done properly.',gentle:'You do best where you can build something new and still see it work. A job with no room for ideas will never hold you.',steep:'You do best in work that lets you create, teach or tell stories. A strict routine slowly takes your spark.'};
+const RISE={joined:'Your rise is slow and steady, and your strongest years come in the second half of your working life.',open:'You rise early and by taking chances. Your strongest moves are the ones other people warned you about.'};
+const MONEY={straight:'You keep what comes in, and it grows. Slow and planned works best for you. Property and long savings suit you more than quick deals.',gentle:'Your money comes from your ideas. It arrives in waves, so save in the good months. A second source of income suits you well.',steep:'Money moves through your hands quickly. You spend on people and on beautiful things. Save first, then spend.'};
+const LEND={joined:'You find it hard to say no when family asks for money.',open:'You take risks with money. Some of them pay well, so never risk what you cannot lose.'};
+const FAMILY={joined:'Family is your centre. It shapes your big decisions, and you carry more of its weight than you show. You are the one they call when something goes wrong.',open:'You love your family, but you make your big decisions yourself. You left the nest early in your mind, even if you stayed close. They worry about you, and they are proud of you.'};
+const TRAVEL={wide:'Journeys are a big part of your life. You will live or work far from where you were born. One long trip changes the way you see everything.',mid:'You travel for a reason: work, study or family. You enjoy it, and you always come back to your base. One trip brings a person who matters to you.',close:'Your life grows close to home. You travel when you must, and you count the days until you return. Your roots are your strength.'};
+const MARRY={
+ jupiter:['One marriage.','You choose carefully, and you stay. You want a partner you can admire. Respect matters more to you than romance.'],
+ between:['One marriage.','It is a deep love that shapes your life. You show it by what you do, not by what you say. Say it more often.'],
+ saturn:['Two marriages, or two great loves.','You need your own space, and the first bond teaches you that. The second one is calmer and stronger.'],
+ one:['One marriage.','You give it everything, and you expect everything back. Leave your partner some room to breathe.']};
+const WHEN={joined:'It comes when your life is settled, not before.',open:'It comes early or suddenly, before you planned it.'};
+const CHILD={wide:'Your home is loud and full of life. Your children take their courage from you.',mid:'You are patient with them, and they trust you because you keep your word. One of them is very much like you.',close:'You are close to them in a quiet way. They learn more from what you do than from what you say.'};
+const NUM=['No','One','Two','Three','Four'],num=(n,a,z,all)=>all===1?`a ${a}`:`${NUM[n].toLowerCase()} ${n>1?z:a}`;
+function children(arc,heart,slope,join){const n={wide:3,mid:2,close:1}[arc]+(heart==='saturn'?0:1);
+ const b=slope==='straight'?Math.ceil((n+1)/2):slope==='steep'?Math.floor((n-1)/2):join==='open'?Math.ceil(n/2):Math.floor(n/2),g=n-b;
+ return`${NUM[n]} ${n>1?'children':'child'}: ${[b?num(b,'son','sons',n):'',g?num(g,'daughter','daughters',n):''].filter(Boolean).join(' and ')}. ${CHILD[arc]}`}
+const YEAR={
+ work:{joined:'The first months feel slow. In the middle of the year someone gives you more responsibility, and you are ready for it.',open:'You start the year fast. A new offer or a new project comes early, and you have to choose between two good things.'},
+ money:{straight:'A steady year. One big expense comes, and you have already prepared for it.',gentle:'Better in the second half than in the first. One idea of yours starts to pay.',steep:'Money comes in and wants to go out again. Wait three days before every big purchase.'},
+ love:{jupiter:'Someone close to you keeps a promise, and it brings you closer.',between:'A conversation you have been avoiding goes better than you expect.',saturn:'You let someone come closer than usual, and you do not regret it.'},
+ travel:{wide:'One long journey, and it is worth the trouble.',mid:'One short trip that turns out to be more important than it looked.',close:'A visit home, or a guest from far away, is the best part of your year.'}};
 const at=(p,lo,hi)=>p.filter(q=>q[0]>=lo&&q[0]<=hi);
 function features(L){const f={};
  if(L.heart.ok){const x=L.heart.pts[L.heart.pts.length-1][0];f.heart=x<312?'saturn':x<358?'between':'jupiter'}
@@ -59,11 +81,11 @@ function read(born,made){const B=features(born.lines),M=features(made.lines),sb=
  // a tilted photo only ever makes fingers look shorter and the palm wider, so take the better of the two
  const lf=Math.max(sb.fp,sm.fp)>1.05,sq=Math.min(sb.wide,sm.wide)>.635,K=KIND[sq?(lf?'air':'earth'):(lf?'water':'fire')];
  add('','Nature',`${K[0]}. ${K[2]}`);
- let p=pick('heart');if(p)add('heart','Heart',HEART[p[0]][1]);
- p=pick('slope');if(p)add('head','Mind',SLOPE[p[0]][1]);
+ let p=pick('heart');if(p)add('heart','Heart',HEART[p[0]][1]+' '+MORE.heart[p[0]]);
+ p=pick('slope');if(p)add('head','Mind',SLOPE[p[0]][1]+' '+MORE.slope[p[0]]);
  if(one)add('one','Focus',ONE);
- p=pick('join');if(p)add('head','Confidence',JOIN[p[0]][1]);
- p=pick('life');if(p)add('life','Energy',LIFE[p[0]][1]);
+ p=pick('join');if(p)add('head','Confidence',JOIN[p[0]][1]+' '+MORE.join[p[0]]);
+ p=pick('life');if(p)add('life','Energy',LIFE[p[0]][1]+' '+MORE.life[p[0]]);
  if(Math.max(sb.thumb,sm.thumb)>40)add('','Will','Your thumb opens wide. You are independent, hard to scare, and you do not like being told what to do.');
  const ir=(sb.ir+sm.ir)/2;if(ir>1.005)add('','Leading','Your first finger is long. You like to lead, and you are comfortable giving directions.');
  else if(ir<.94)add('','Style','Your ring finger is long. You love beautiful things, and you do not mind being noticed.');
@@ -71,6 +93,8 @@ function read(born,made){const B=features(born.lines),M=features(made.lines),sb=
  const sum=`Your hand shows ${T[2]}, ${{both:'on a path that was clear early',made:'on a path you made yourself',born:'with a path you have not fully used yet'}[f]||'free to choose the path'}.`;
  const career=f?FATE[f][1]:'No clear career line. You are free of a fixed path. You choose your direction as you go.';
  const heart=(pick('heart')||['between'])[0],arc=(pick('life')||['mid'])[0];
- const life=[{t:'Career',says:career,k:'fate'},{t:'Money',says:MONEY[slope]},{t:'Family',says:FAMILY[join]},{t:'Travel',says:TRAVEL[arc]},{t:'Marriage',says:MARRY[one?'one':heart]},{t:'Children',says:CHILD[arc]}];
- return{name:T[0],year:T[1],sum,who,life}}
-return{read,features}})();
+ const w=MARRY[one?'one':heart];
+ const life=[{t:'Career',says:`${career} ${WORK[slope]} ${RISE[join]}`,k:'fate'},{t:'Money',says:`${MONEY[slope]} ${LEND[join]}`},{t:'Marriage',says:[w[0],w===MARRY.saturn?'':WHEN[join],w[1]].filter(Boolean).join(' ')},{t:'Children',says:children(arc,heart,slope,join)},{t:'Family',says:FAMILY[join]},{t:'Travel',says:TRAVEL[arc]}];
+ const months=[{t:'Work',says:YEAR.work[join]},{t:'Money',says:YEAR.money[slope]},{t:'Love and family',says:YEAR.love[heart]},{t:'Travel',says:YEAR.travel[arc]}];
+ return{name:T[0],year:T[1],sum,who,life,months}}
+return{read,features,children}})();
