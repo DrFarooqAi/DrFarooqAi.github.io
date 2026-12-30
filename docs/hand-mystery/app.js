@@ -57,4 +57,12 @@ const POST=''; // put the link of the LinkedIn post here, and a button to it app
 function score(){$('said').hidden=true;$('score').replaceChildren(...[1,2,3,4,5].map(n=>{const b=el('button','',n);b.type='button';b.setAttribute('aria-label',n+' out of 5');b.setAttribute('aria-pressed','false');
  b.onclick=async()=>{for(const y of $('score').children)y.setAttribute('aria-pressed',y===b);const t=`I give The Hand Mystery ${n} out of 5.`;$('mine').textContent=t;let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch{}
   $('how').textContent=(ok?'This is copied. Paste it':'Copy this line and put it')+' in the comments of my LinkedIn post, and add a joke if you like.';if(POST){$('post').href=POST;$('post').hidden=false}$('said').hidden=false};return b}))}
+/* ---- install: the phone's own window where it exists, otherwise the steps in words ---- */
+let ask=null;const UA=navigator.userAgent,IOS=/iP(hone|ad|od)/.test(UA)||(/Mac/.test(UA)&&navigator.maxTouchPoints>1),INAPP=/LinkedInApp|FBAN|FBAV|Instagram|Snapchat|TikTok|musical_ly|; wv\)/i.test(UA);
+if(self===top&&!navigator.standalone&&!matchMedia('(display-mode:standalone)').matches)$('install').hidden=false;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e});addEventListener('appinstalled',()=>{$('install').hidden=$('tell').hidden=true});
+const tell=t=>{$('tell').textContent=t;$('tell').hidden=false};
+$('install').onclick=async()=>{if(ask){const a=ask;ask=null;a.prompt();if((await a.userChoice).outcome==='accepted')$('install').hidden=true;return}
+ tell(INAPP?`Open this page in ${IOS?'Safari':'Chrome'} first: tap the menu at the top and choose to open it in your browser. Then tap Install app again.`
+  :IOS?'Tap the Share button of your browser, then choose Add to Home Screen, then Add.':'Open the menu of your browser (three dots), then choose Install app or Add to Home screen.')};
 if('serviceWorker'in navigator&&self===top&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
