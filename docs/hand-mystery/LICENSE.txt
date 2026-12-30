@@ -1,4 +1,6 @@
 The Hand Mystery
 Copyright © 2026 Dr. Muhammad Farooq. All rights reserved.
 
-This application and its contents may not be copied, reused, modified, or redistributed without written permission.
+This application and its contents may not be copied, reused, modified or redistributed without written permission.
+
+The files in vendor/ belong to their owners: Google MediaPipe (Apache License 2.0), Instrument Serif and DM Sans (SIL Open Font License).
