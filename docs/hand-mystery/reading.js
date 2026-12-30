@@ -33,24 +33,13 @@ const TYPES={
  'steep-open':['The Restless Explorer','A new place or a new person pulls you out of your routine. Follow it, but keep one promise you have already made.','a restless person led by imagination'],
  one:['The All or Nothing','You pour yourself into one big thing this year and it moves. Leave some room for the people who are waiting for you.','a person who gives everything or nothing']};
 const ONE='Your head and heart work as one. When you want something, you want it completely. You are loyal, focused and stubborn. This line is a normal variation that many healthy people have.';
-/* things people check by eye: the photo cannot show them well enough */
-const MARRY=['No clear line. You keep your love life private, and it does not follow a set plan.','One clear line. You have one marriage, or one great love, that shapes your life.','Two lines. You have two marriages, or two deep loves. The longer line is the stronger one.','Three or more lines. You attach deeply and more than once. The longest line is the one that lasts.'];
-// [question, answer for yes, answer for no]
-const ASK={
- worry:['Is your palm full of many fine lines?','Your mind rarely rests. You think about everything, and you carry other people\'s worries too.','You let things go. Problems do not stay in your head for long.'],
- money:['Is there a small closed triangle in the middle of your palm?','You keep what comes in, and it grows.','Money moves through your hands quickly. Save first, then spend.'],
- family:['Is there a chain of small loops where your thumb joins your palm?','Family is your centre. It shapes your big decisions.','You love your family, but you make your big decisions yourself.'],
- travel:['Are there short lines on the lower outer edge of your hand?','Journeys are a big part of your life. The longest line is the trip that changes you.','Your life grows close to home. Your roots are your strength.']};
-const SIGNS={
- eye:['Eye on the thumb joint','A sharp mind and comfort in life. Money and family support come to you.'],
- cross:['Cross between heart and head lines','Strong intuition. You sense things before you can explain them.'],
- fork:['Head line ends in a fork','You see both sides, and you have a gift for words.'],
- away:['Life line forks to the outer edge','You build your life far from where you were born.'],
- heal:['Upright lines under the little finger','The healer\'s mark. People come to you for help and advice.'],
- star:['Star under the ring finger','Sudden recognition. Your name travels further than you planned.'],
- square:['Square around a line','Protection. You come through hard times safely.'],
- fish:['Fish shape near the wrist','Good fortune that arrives and stays.'],
- single:['One single line across the palm',ONE]};
+/* your life: each answer comes from a line the page can see */
+const WORRY={straight:'You worry about facts, not feelings. Once you have a plan, you sleep well.',gentle:'Your mind rarely rests. You think a problem through many times before you speak about it.',steep:'You feel worry before it arrives. Most of what you fear never happens.'};
+const MONEY={straight:'You keep what comes in, and it grows. Slow and planned works best for you.',gentle:'Your money comes from your ideas. It arrives in waves, so save in the good months.',steep:'Money moves through your hands quickly. Save first, then spend.'};
+const FAMILY={joined:'Family is your centre. It shapes your big decisions.',open:'You love your family, but you make your big decisions yourself.'};
+const TRAVEL={wide:'Journeys are a big part of your life. One of them changes you.',mid:'You travel for a reason, and you always come back to your base.',close:'Your life grows close to home. Your roots are your strength.'};
+const MARRY={jupiter:'One strong bond. You choose carefully, and you stay.',between:'One deep love that shapes your life. Say what you feel more often.',saturn:'You need your own space in a marriage. With the right person, you stay for good.',one:'One great love. You give it everything.'};
+const CHILD={wide:'Children bring noise and joy into your life, and they are drawn to you.',mid:'You are patient with children. They trust you because you keep your word.',close:'You are close to children in a quiet way. You teach them by what you do.'};
 const at=(p,lo,hi)=>p.filter(q=>q[0]>=lo&&q[0]<=hi);
 function features(L){const f={};
  if(L.heart.ok){const x=L.heart.pts[L.heart.pts.length-1][0];f.heart=x<312?'saturn':x<358?'between':'jupiter'}
@@ -66,24 +55,22 @@ function read(born,made){const B=features(born.lines),M=features(made.lines),sb=
  const one=M.one||B.one,slope=M.slope||B.slope||'gentle',join=M.join||B.join||'joined',T=one?TYPES.one:TYPES[slope+'-'+join];
  const pick=k=>M[k]?[M[k],'']:B[k]?[B[k],` Seen on your ${born.side} hand.`]:null;
  const who=[],f=B.fate&&M.fate?'both':M.fate?'made':B.fate?'born':null;
- const add=(k,t,says,c)=>who.push({k,t,says,c});let line;
- const big=B.s!=null&&M.s!=null&&Math.abs(B.s-M.s)>.3&&B.slope!==M.slope;
- if(B.join&&M.join&&B.join!==M.join)line=M.join==='open'?'Born careful, became bold.':'Born bold, became careful.';
- else if(big)line=B.s>M.s?'Born a dreamer, made practical by life.':'Born practical, and your imagination grew.';
- else line='Your two hands agree. You grew into the person you were born to be.';
+ const add=(k,t,says)=>who.push({k,t,says});
  // a tilted photo only ever makes fingers look shorter and the palm wider, so take the better of the two
  const lf=Math.max(sb.fp,sm.fp)>1.05,sq=Math.min(sb.wide,sm.wide)>.635,K=KIND[sq?(lf?'air':'earth'):(lf?'water':'fire')];
- let p=pick('heart');if(p)add('heart','Heart',HEART[p[0]][1],'clear');
- p=pick('slope');if(p)add('head','Mind',SLOPE[p[0]][1],'clear');
- if(one)add('one','Focus',ONE,'fair');
- p=pick('join');if(p)add('head','Confidence',JOIN[p[0]][1],'fair');
- p=pick('life');if(p)add('life','Energy',LIFE[p[0]][1],'clear');
- if(Math.max(sb.thumb,sm.thumb)>40)add('','Will','Your thumb opens wide. You are independent, hard to scare, and you do not like being told what to do.','clear');
- const ir=(sb.ir+sm.ir)/2;if(ir>1.005)add('','Leading','Your first finger is long. You like to lead, and you are comfortable giving directions.','fair');
- else if(ir<.94)add('','Style','Your ring finger is long. You love beautiful things, and you do not mind being noticed.','fair');
- add('','Then and now',line,'fair');
+ add('','Nature',`${K[0]}. ${K[2]}`);
+ let p=pick('heart');if(p)add('heart','Heart',HEART[p[0]][1]);
+ p=pick('slope');if(p)add('head','Mind',SLOPE[p[0]][1]);
+ if(one)add('one','Focus',ONE);
+ p=pick('join');if(p)add('head','Confidence',JOIN[p[0]][1]);
+ p=pick('life');if(p)add('life','Energy',LIFE[p[0]][1]);
+ if(Math.max(sb.thumb,sm.thumb)>40)add('','Will','Your thumb opens wide. You are independent, hard to scare, and you do not like being told what to do.');
+ const ir=(sb.ir+sm.ir)/2;if(ir>1.005)add('','Leading','Your first finger is long. You like to lead, and you are comfortable giving directions.');
+ else if(ir<.94)add('','Style','Your ring finger is long. You love beautiful things, and you do not mind being noticed.');
+ add('','Worry',WORRY[slope]);
  const sum=`Your hand shows ${T[2]}, ${{both:'on a path that was clear early',made:'on a path you made yourself',born:'with a path you have not fully used yet'}[f]||'free to choose the path'}.`;
- const career=f?{both:'Your career line shows on both hands. ',made:'Your career line is clear on your right hand and not on your left. ',born:'Your career line shows on your left hand and not clearly on your right. '}[f]+FATE[f][1]:'No clear career line. You are free of a fixed path. You choose your direction as you go.';
- return{name:T[0],year:T[1],sum,line,kind:[K[0],K[2]],who,career,B,M}}
-const kids=(b,g)=>{const n=b+g;if(!n)return'No child lines are showing. Many parents have none, so do not read anything into it.';const w=(k,a,z)=>k?`${k} ${k>1?z:a}`:'';return`Your hand shows ${n} ${n>1?'children':'child'}: ${[w(b,'son','sons'),w(g,'daughter','daughters')].filter(Boolean).join(' and ')}.`};
-return{read,features,MARRY,SIGNS,ASK,kids}})();
+ const career=f?FATE[f][1]:'No clear career line. You are free of a fixed path. You choose your direction as you go.';
+ const heart=(pick('heart')||['between'])[0],arc=(pick('life')||['mid'])[0];
+ const life=[{t:'Career',says:career,k:'fate'},{t:'Money',says:MONEY[slope]},{t:'Family',says:FAMILY[join]},{t:'Travel',says:TRAVEL[arc]},{t:'Marriage',says:MARRY[one?'one':heart]},{t:'Children',says:CHILD[arc]}];
+ return{name:T[0],year:T[1],sum,who,life}}
+return{read,features}})();
