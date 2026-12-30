@@ -17,8 +17,8 @@ const LIFE={
  close:['It stays close to the thumb.','You are a quiet force. You choose where your energy goes and you do not waste it.']};
 const FATE={
  both:['It shows on both hands.','Your direction was clear early, and you followed it.'],
- made:['It shows on your writing hand, not clearly on the other.','Nobody handed you a path. You made one yourself.'],
- born:['It does not show clearly on your writing hand, only on the other.','You have a direction in you that you have not fully used yet.']};
+ made:['It shows on your right hand, not clearly on your left.','Nobody handed you a path. You made one yourself.'],
+ born:['It shows on your left hand, not clearly on your right.','You have a direction in you that you have not fully used yet.']};
 const KIND={
  earth:['Earth hand','Square palm, shorter fingers.','You are steady, loyal and practical. You trust what you can touch, and people trust you.'],
  air:['Air hand','Square palm, longer fingers.','You are curious and talkative. You think in ideas and explain them well.'],
@@ -61,7 +61,7 @@ function features(L){const f={};
 function shape(w){const d=(a,b)=>Math.hypot(...[0,1,2].map(k=>w[a][k]-w[b][k])),fl=a=>d(a,a+1)+d(a+1,a+2)+d(a+2,a+3);
  const u=[0,1,2].map(k=>w[4][k]-w[2][k]),v=[0,1,2].map(k=>w[8][k]-w[5][k]);const a=Math.acos(u.reduce((s,z,k)=>s+z*v[k],0)/Math.hypot(...u)/Math.hypot(...v))*57.3;
  return{thumb:a,ir:fl(5)/fl(13),fp:fl(9)/((d(0,9)+d(0,13))/2),wide:d(5,17)/d(0,9)}}
-// born = the hand you do not write with, made = the hand you write with; side is 'left' or 'right'
+// born = left hand, made = right hand; side is 'left' or 'right'
 function read(born,made){const B=features(born.lines),M=features(made.lines),sb=shape(born.world),sm=shape(made.world),items=[];
  const one=M.one||B.one,slope=M.slope||B.slope||'gentle',join=M.join||B.join||'joined',T=one?TYPES.one:TYPES[slope+'-'+join];
  const pick=k=>M[k]?[M[k],'']:B[k]?[B[k],` Seen on your ${born.side} hand.`]:null;
@@ -83,7 +83,7 @@ function read(born,made){const B=features(born.lines),M=features(made.lines),sb=
  else if(ir<.94)add('','Style','Your ring finger is long. You love beautiful things, and you do not mind being noticed.','fair');
  add('','Then and now',line,'fair');
  const sum=`Your hand shows ${T[2]}, ${{both:'on a path that was clear early',made:'on a path you made yourself',born:'with a path you have not fully used yet'}[f]||'free to choose the path'}.`;
- const career=f?{both:'Your career line shows on both hands. ',made:'Your career line shows on your writing hand and not clearly on the other. ',born:'Your career line shows on the hand you do not write with. '}[f]+FATE[f][1]:'No clear career line. You are free of a fixed path. You choose your direction as you go.';
+ const career=f?{both:'Your career line shows on both hands. ',made:'Your career line is clear on your right hand and not on your left. ',born:'Your career line shows on your left hand and not clearly on your right. '}[f]+FATE[f][1]:'No clear career line. You are free of a fixed path. You choose your direction as you go.';
  return{name:T[0],year:T[1],sum,line,kind:[K[0],K[2]],who,career,B,M}}
 const kids=(b,g)=>{const n=b+g;if(!n)return'No child lines are showing. Many parents have none, so do not read anything into it.';const w=(k,a,z)=>k?`${k} ${k>1?z:a}`:'';return`Your hand shows ${n} ${n>1?'children':'child'}: ${[w(b,'son','sons'),w(g,'daughter','daughters')].filter(Boolean).join(' and ')}.`};
 return{read,features,MARRY,SIGNS,ASK,kids}})();

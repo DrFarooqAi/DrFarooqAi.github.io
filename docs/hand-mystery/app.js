@@ -43,10 +43,9 @@ function report(){own={};const rows=res.who.map(i=>said(i.t,i.says,i.k));rows.pu
 const photo={L:null,R:null};let detector=null,loading=null;
 async function toCanvas(file){const u=URL.createObjectURL(file),i=new Image();i.src=u;try{await i.decode()}catch{URL.revokeObjectURL(u);throw Error('open')}
  const s=Math.min(1,1700/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*s);c.height=Math.round(i.naturalHeight*s);c.getContext('2d',{willReadFrequently:true}).drawImage(i,0,0,c.width,c.height);return{c,u}}
-function ready(){const b=$('go'),n=!!photo.L+!!photo.R;b.disabled=n<2;b.textContent=n<2?(n?'Add one more photo':'Add both photos to start'):'Read my hands'}
-for(const k of['L','R'])for(const b of['f','g'])$(b+k).addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;$('msg').hidden=true;
+for(const k of['L','R'])$('f'+k).addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;$('msg').hidden=true;
  try{const p=await toCanvas(f);if(photo[k])URL.revokeObjectURL(photo[k].u);photo[k]=p;const s=$('s'+k);s.querySelector('img')?.remove();const im=new Image();im.src=p.u;im.alt='';s.insertBefore(im,s.querySelector('b'));s.classList.add('full');load().catch(()=>{})}
- catch{say('This file could not be opened. Choose a JPG or PNG photo.')}e.target.value='';ready()});
+ catch{say('This file could not be opened. Choose a JPG or PNG photo.')}e.target.value='';go()});
 function say(t){$('msg').textContent=t;$('msg').hidden=false;$('msg').scrollIntoView({block:'center',behavior:RM?'auto':'smooth'})}
 function prog(t,p){$('busy').hidden=false;$('busyT').textContent=t;$('busy').style.setProperty('--p',p+'%')}
 /* ---- hand finder ---- */
@@ -65,15 +64,17 @@ function look(p){const c=p.c,r=detector.detect(c);if(!r.landmarks[0])return{err:
  const M=PALM.affine(lm),g=PALM.warp(c.getContext('2d').getImageData(0,0,c.width,c.height),M),lines=PALM.lines(PALM.ridges(g));
  const n=['heart','head','life'].filter(k=>lines[k].ok).length+(lines.one.ok?1:0);if(n<2)return{err:'faint'};
  return{c,M,lines,world:r.worldLandmarks[0].map(q=>[q.x,q.y,q.z]),side:thumbRight?'R':'L'}}
-const WHY={none:n=>`I can't find a hand in your ${n} photo. Show the whole open palm, from wrist to fingertips, and try again.`,small:n=>`Your ${n} hand is too far away. Move closer so it fills the photo.`,back:n=>`Your ${n} photo looks like the back of the hand. Turn it over so I can see the palm.`,faint:n=>`I can't see the lines on your ${n} palm clearly enough, and I won't make them up. Try again near a window, with the light coming from the side.`};
+const WHY={none:n=>`I can't find a hand in your ${n} hand picture. Show the whole open palm, from wrist to fingertips, and try again.`,small:n=>`Your ${n} hand is too far away. Move closer so it fills the photo.`,back:n=>`Your ${n} picture shows the back of the hand. Turn it over so I can see the palm.`,faint:n=>`I can't see the lines on your ${n} palm clearly enough, and I won't make them up. Try again near a window, with the light coming from the side.`};
 let res=null;
-$('go').addEventListener('click',async()=>{const b=$('go');b.disabled=true;$('msg').hidden=true;
+// the report starts by itself as soon as both pictures are in
+let running=false;
+async function go(){if(!photo.L||!photo.R||running)return;running=true;$('msg').hidden=true;$('out').hidden=$('truth').hidden=$('me').hidden=true;$('busy').scrollIntoView({block:'center',behavior:RM?'auto':'smooth'});
  try{prog('Getting the hand reader, first time only: '+pct+'%',5+pct*.6);await load();prog('Finding the lines on your left palm',72);await tick();const l=look(photo.L);
   if(l.err)return say(WHY[l.err]('left'));prog('Finding the lines on your right palm',86);await tick();const r=look(photo.R);if(r.err)return say(WHY[r.err]('right'));
-  if(l.side===r.side)return say(`Both photos look like your ${l.side==='R'?'right':'left'} palm. Change one of them to your ${l.side==='R'?'left':'right'} palm.`);
+  if(l.side===r.side)return say(`Both pictures look like your ${l.side==='R'?'right':'left'} palm. Change one of them to your ${l.side==='R'?'left':'right'} palm.`);
   prog('Reading your hands',97);await tick();const swap=l.side==='R';show(swap?r:l,swap?l:r,swap)}
  catch(e){console.error(e);say(navigator.onLine===false?'You are offline. Connect once so the hand reader can be saved on your phone.':'The hand reader could not load. Check your connection and try again.')}
- finally{$('busy').hidden=true;ready()}});
+ finally{$('busy').hidden=true;running=false}}
 /* ---- result ---- */
 function plate(cv,h,left){const x=cv.getContext('2d'),W=560,H=740,s=.94,ox=34,oy=112;const[a,b]=h.M,A=a[0],B=a[1],E=a[2],D=b[0],F=b[1],G=b[2],det=A*F-B*D;
  // photo -> straightened palm -> plate (left hand mirrored back)
@@ -84,7 +85,7 @@ function plate(cv,h,left){const x=cv.getContext('2d'),W=560,H=740,s=.94,ox=34,oy
   ks.forEach((k,i)=>{const q=h.lines[k].pts,z=Math.max(0,Math.min(1,t*ks.length-i)),n=Math.floor(q.length*z);if(n<2)return;for(const[w,c]of[[11,'rgba(255,255,255,.85)'],[6,C[k]]]){x.beginPath();q.slice(0,n).forEach((p,j)=>j?x.lineTo(...p):x.moveTo(...p));x.lineWidth=w;x.strokeStyle=c;x.stroke()}})};
  if(RM)return draw(1);let t0=null;const run=t=>{t0??=t;const z=Math.min(1,(t-t0)/2600);draw(z);if(z<1)requestAnimationFrame(run)};draw(0);requestAnimationFrame(run)}
 const el=(t,c,s)=>{const e=document.createElement(t);if(c)e.className=c;if(s!=null)e.textContent=s;return e};
-function show(l,r,swap){l.side='left';r.side='right';const rw=$('wR').checked;res=READING.read(rw?l:r,rw?r:l);res.lines=(rw?r:l).lines;$('cpL').textContent=rw?'Left, what you were born with':'Left, what you made of it';$('cpR').textContent=rw?'Right, what you made of it':'Right, what you were born with';report();$('out').hidden=false;$('truth').hidden=$('me').hidden=true;
+function show(l,r,swap){l.side='left';r.side='right';res=READING.read(l,r);res.lines=r.lines;$('cpL').textContent='Left, what you were born with';$('cpR').textContent='Right, what you made of it';report();$('out').hidden=false;$('truth').hidden=$('me').hidden=true;
  $('tName').textContent=res.name;$('tLine').textContent=res.sum;$('kind').textContent=`${res.kind[0]}. ${res.kind[1]}`;plate($('cL'),l,true);plate($('cR'),r,false);
  $('key').innerHTML=Object.keys(C).filter(k=>l.lines[k].ok||r.lines[k].ok).map(k=>`<span><i style="background:${C[k]}"></i>${NAMES[k]}</span>`).join('');
  const miss=[];for(const[h,n]of[[l,'left'],[r,'right']])for(const k of['heart','head','life'])if(!h.lines[k].ok&&!(k!=='life'&&h.lines.one.ok))miss.push(`${NAMES[k].toLowerCase()} line on your ${n} hand`);
@@ -111,7 +112,7 @@ $('share').addEventListener('click',async()=>{if(!blob)await makeCard();const f=
  try{if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f],text});return}}catch(e){if(e.name==='AbortError')return}
  const a=el('a');a.href=URL.createObjectURL(blob);a.download='my-hand.png';a.click();let ok=false;try{await navigator.clipboard.writeText(text);ok=true}catch{}
  $('shareMsg').textContent=ok?'Card saved, and the text is copied. Paste it with your card.':'If the card did not save, press and hold it.'});
-$('again').addEventListener('click',()=>{for(const k of['L','R']){if(photo[k])URL.revokeObjectURL(photo[k].u);photo[k]=null;const s=$('s'+k);s.classList.remove('full');s.querySelector('img')?.remove()}blob=null;ready();$('out').hidden=$('truth').hidden=$('me').hidden=true;$('start').scrollIntoView()});
+$('again').addEventListener('click',()=>{for(const k of['L','R']){if(photo[k])URL.revokeObjectURL(photo[k].u);photo[k]=null;const s=$('s'+k);s.classList.remove('full');s.querySelector('img')?.remove()}blob=null;$('out').hidden=$('truth').hidden=$('me').hidden=true;$('start').scrollIntoView()});
 /* ---- install ---- */
 let prompter=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompter=e;$('inst').hidden=false});$('install').addEventListener('click',async()=>{if(!prompter)return;prompter.prompt();await prompter.userChoice;prompter=null;$('inst').hidden=true});
 if(/iP(hone|ad|od)/.test(navigator.userAgent)&&!navigator.standalone&&self===top)$('ios').hidden=false;

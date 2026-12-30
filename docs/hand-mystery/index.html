@@ -52,8 +52,7 @@ p{margin:0}
 .two-up{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:640px;margin-top:24px}
 .slot{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;aspect-ratio:3/4;border-radius:10px;background:var(--soft);box-shadow:inset 0 0 0 2px var(--gold);cursor:pointer;overflow:hidden;text-align:center;padding:12px}
 .slot input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
-.gal{position:relative;display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:8px;border-radius:8px;box-shadow:inset 0 0 0 2px var(--wine);color:var(--wine);font-weight:600;font-size:16px;cursor:pointer;overflow:hidden}.gal input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
-.gal:focus-within,.slot:focus-within{outline:3px solid #1557C0;outline-offset:3px}
+.slot:focus-within{outline:3px solid #1557C0;outline-offset:3px}
 .slot svg{position:absolute;top:7%;left:12%;width:76%;height:56%}
 .slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .slot b{position:relative;font:400 27px/1 Instrument,Georgia,serif;color:var(--wine)}
@@ -63,26 +62,21 @@ p{margin:0}
 fieldset{border:0;margin:0;padding:0}.pick{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:22px}.pick legend{float:left;font-weight:600;width:100%}
 .pick label{position:relative}.pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}.pick span{display:flex;align-items:center;justify-content:center;min-height:48px;min-width:52px;padding:8px 18px;border-radius:8px;box-shadow:inset 0 0 0 2px var(--wine);color:var(--wine);font-weight:600}.pick input:checked+span{background:var(--wine);color:#fff}.pick input:focus-visible+span{outline:3px solid #1557C0;outline-offset:3px}
 .tips{margin:20px 0 0;padding-left:1.1em;max-width:34em}.tips li{margin:4px 0}
-#go{margin-top:22px;width:100%;max-width:640px}
 .small{font-size:15px;color:#6b4a55;margin-top:14px;max-width:40em}
 #msg{margin-top:18px;max-width:640px;background:#FDE9EE;color:var(--ink);border-radius:8px;padding:14px 16px}
 #busy{margin-top:18px;max-width:640px}#busy i{display:block;height:8px;border-radius:4px;background:var(--soft);overflow:hidden;margin-top:9px}#busy i::before{content:"";display:block;height:100%;width:var(--p,4%);background:var(--green);transition:width .3s}
 </style>
 <main>
 <section id="start"><div class="w">
- <h2>Show me both palms</h2>
- <p class="lead">The hand you write with shows what you made of yourself. The other hand shows what you were born with.</p>
+ <h2>Take two pictures</h2>
+ <p class="lead">First your right hand, then your left hand. Your report comes by itself.</p>
  <div class="two-up">
-  <div><label class="slot" id="sL" data-done="Tap to retake"><b>Left palm</b><span>Open camera</span><input type="file" accept="image/*" capture="environment" id="fL" aria-label="Take a photo of your left palm"></label>
-  <label class="gal">From gallery<input type="file" accept="image/*" id="gL" aria-label="Choose a photo of your left palm from the gallery"></label></div>
-  <div><label class="slot" id="sR" data-done="Tap to retake"><b>Right palm</b><span>Open camera</span><input type="file" accept="image/*" capture="environment" id="fR" aria-label="Take a photo of your right palm"></label>
-  <label class="gal">From gallery<input type="file" accept="image/*" id="gR" aria-label="Choose a photo of your right palm from the gallery"></label></div>
+  <label class="slot" id="sR" data-done="Tap to retake"><b>1. Right hand</b><span>Take picture</span><input type="file" accept="image/*" capture="environment" id="fR" aria-label="Take a picture of your right palm"></label>
+  <label class="slot" id="sL" data-done="Tap to retake"><b>2. Left hand</b><span>Take picture</span><input type="file" accept="image/*" capture="environment" id="fL" aria-label="Take a picture of your left palm"></label>
  </div>
- <fieldset class="pick" id="write"><legend>I write with my</legend><label><input type="radio" name="w" value="R" id="wR" checked><span>Right hand</span></label><label><input type="radio" name="w" value="L" id="wL"><span>Left hand</span></label></fieldset>
- <ul class="tips"><li>Use daylight, with no flash.</li><li>Open your hand and keep it flat.</li><li>Show the whole hand, from wrist to fingertips.</li></ul>
- <button class="btn" id="go" disabled>Add both photos to start</button>
  <div id="busy" hidden role="status"><span id="busyT">Getting ready</span><i></i></div>
  <div id="msg" hidden role="alert"></div>
+ <ul class="tips"><li>Use daylight, with no flash.</li><li>Open your hand and keep it flat.</li><li>Show the whole hand, from wrist to fingertips.</li></ul>
  <p class="small">Your photos never leave your phone. There is no sign-in and nothing is uploaded. This is a game, not medical advice or a real prediction.</p>
 </div></section>
 
@@ -133,7 +127,7 @@ details{border-top:2px solid var(--wine);padding-block:18px}summary{font:400 27p
 </style>
  <div class="w">
   <section class="rep" aria-labelledby="hW"><h2 id="hW">Who you are</h2><div id="who"></div></section>
-  <section class="rep" aria-labelledby="hL"><h2 id="hL">Your life</h2><p class="lead">Some lines are too fine for a photo. Hold your writing hand near a window, tap what you see, and your answer appears.</p><div id="life"></div></section>
+  <section class="rep" aria-labelledby="hL"><h2 id="hL">Your life</h2><p class="lead">Some lines are too fine for a photo. Hold your right hand near a window, tap what you see, and your answer appears.</p><div id="life"></div></section>
  </div>
  <div class="year"><div class="w"><h2>Your 2027</h2><p id="yText"></p></div></div>
  <div class="w">
