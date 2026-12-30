@@ -1,11 +1,5 @@
 const $=i=>document.getElementById(i),C={heart:'#D3103F',head:'#1557C0',life:'#0B8F57',fate:'#F29A00',one:'#8A2BE2'};
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
-/* ---- the drawn hand in the two picture boxes ---- */
-const FING=[[[372,215],[404,60],[418,-62]],[[298,190],[302,20],[304,-120]],[[222,200],[206,40],[192,-84]],[[158,235],[122,110],[96,14]],[[395,430],[478,330],[566,196]]],FW=[80,84,80,68,88];
-const PALMP='M150 214 Q300 130 410 200 Q440 300 452 380 Q440 470 400 560 L396 600 L196 600 Q176 470 142 380 Q118 290 122 222 Z';
-function handSVG(fill,stroke){const f=(w,c)=>FING.map((p,i)=>`<path d="M${p.map(q=>q.join(' ')).join('L')}" fill="none" stroke="${c}" stroke-width="${FW[i]+w}" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
- return`<g>${f(10,stroke)}<path d="${PALMP}" fill="${stroke}" stroke="${stroke}" stroke-width="10" stroke-linejoin="round"/>${f(0,fill)}<path d="${PALMP}" fill="${fill}"/></g>`}
-for(const[s,m]of[['sL',1],['sR',0]])$(s).insertAdjacentHTML('afterbegin',`<svg viewBox="40 -170 580 780" aria-hidden="true"><g${m?' transform="translate(660 0) scale(-1 1)"':''}>${handSVG('#fff','#7B1433')}</g></svg>`);
 /* ---- the report ---- */
 const el=(t,c,s)=>{const e=document.createElement(t);if(c)e.className=c;if(s!=null)e.textContent=s;return e};
 const row=({t,says,k})=>{const d=el('div','r'),h=el('h3','',t);if(k){const m=el('i');m.style.background=C[k];h.append(m)}d.append(h,el('p','',says));return d};
@@ -49,7 +43,7 @@ function plate(cv,h,left){const x=cv.getContext('2d'),W=560,H=740,s=.94,ox=34,oy
  // photo -> straightened palm -> plate (left hand mirrored back)
  const m=left?-1:1,tx=left?W-ox+12:ox-12;
  const base=()=>x.setTransform(m*s,0,0,s,tx,oy);
- const draw=t=>{x.setTransform(1,0,0,1,0,0);x.fillStyle='#FFF4D6';x.fillRect(0,0,W,H);base();x.transform(F/det,-D/det,-B/det,A/det,(B*G-F*E)/det,(D*E-A*G)/det);x.imageSmoothingQuality='high';x.drawImage(h.c,0,0);
+ const draw=t=>{x.setTransform(1,0,0,1,0,0);x.fillStyle='#FBF4E3';x.fillRect(0,0,W,H);base();x.transform(F/det,-D/det,-B/det,A/det,(B*G-F*E)/det,(D*E-A*G)/det);x.imageSmoothingQuality='high';x.drawImage(h.c,0,0);
   base();x.lineCap=x.lineJoin='round';const ks=Object.keys(C).filter(k=>h.lines[k].ok);
   ks.forEach((k,i)=>{const q=h.lines[k].pts,z=Math.max(0,Math.min(1,t*ks.length-i)),n=Math.floor(q.length*z);if(n<2)return;for(const[w,c]of[[11,'rgba(255,255,255,.85)'],[6,C[k]]]){x.beginPath();q.slice(0,n).forEach((p,j)=>j?x.lineTo(...p):x.moveTo(...p));x.lineWidth=w;x.strokeStyle=c;x.stroke()}})};
  if(RM)return draw(1);let t0=null;const run=t=>{t0??=t;const z=Math.min(1,(t-t0)/2600);draw(z);if(z<1)requestAnimationFrame(run)};draw(0);requestAnimationFrame(run)}
@@ -57,5 +51,5 @@ function plate(cv,h,left){const x=cv.getContext('2d'),W=560,H=740,s=.94,ox=34,oy
 function trace(k,h){const s=$('s'+k),c=el('canvas');c.width=560;c.height=740;s.querySelectorAll('img,canvas').forEach(x=>x.remove());s.insertBefore(c,s.querySelector('b'));plate(c,h,k==='L')}
 function show(l,r){l.side='left';r.side='right';const R=READING.read(l,r);trace('L',l);trace('R',r);
  $('tName').textContent=R.name;$('tLine').textContent=R.sum;$('who').replaceChildren(...R.who.map(row));$('life').replaceChildren(...R.life.map(row));$('yText').textContent=R.year;$('year').replaceChildren(...R.months.map(row));
- $('out').hidden=false;$('start').scrollIntoView({behavior:RM?'auto':'smooth'});$('tName').focus({preventScroll:true})}
+ $('out').hidden=false;document.body.classList.add('read');$('start').scrollIntoView({behavior:RM?'auto':'smooth'});$('tName').focus({preventScroll:true})}
 if('serviceWorker'in navigator&&self===top&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});

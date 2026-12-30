@@ -6,14 +6,14 @@
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Two photos of your palms. One reading. Your photos never leave your phone.">
-<meta name="theme-color" content="#F7B731">
+<meta name="theme-color" content="#FCF8ED">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
 @font-face{font-family:Instrument;src:url(vendor/serif.woff2);font-display:swap}
 @font-face{font-family:Sans;src:url(vendor/sans400.woff2);font-weight:400;font-display:swap}
 @font-face{font-family:Sans;src:url(vendor/sans600.woff2);font-weight:600;font-display:swap}
-:root{color-scheme:light;--gold:#F7B731;--wine:#7B1433;--green:#0B7A4F;--ink:#35101C;--line:#E9D9DE;--soft:#FFF4D6}
+:root{color-scheme:light;--gold:#EDD091;--wine:#6B4214;--green:#0B7A4F;--ink:#33230F;--line:#EADFC8;--soft:#FBF4E3}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:#fff;color:var(--ink);font:17px/1.55 Sans,system-ui,sans-serif;overflow-x:clip}
@@ -30,14 +30,21 @@ p{margin:0}
 </head>
 <body>
 <style>
-header{background:var(--gold)}header .w{padding-block:22px 20px}
-header h1{font-size:clamp(44px,12vw,76px);line-height:.95;letter-spacing:-.02em}
-#start{padding-block:22px 30px}
+header{background:linear-gradient(#FEFCF7,#FCF8ED 30%,#F8F1E0);text-align:center}header .w{padding-block:24px 26px}
+header h1{font-size:clamp(50px,14.5vw,92px);line-height:.95;letter-spacing:-.015em}
+header .tag{font-size:19px;line-height:1.4;margin-top:8px}
+header img{display:block;width:100%;max-width:520px;height:auto;margin:2px auto 0;-webkit-mask:linear-gradient(transparent,#000 9%,#000 86%,transparent),linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(transparent,#000 9%,#000 86%,transparent),linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-composite:intersect}
+header .go{width:100%;max-width:420px;margin-top:4px;background:var(--wine);min-height:60px;font-size:20px}
+#start{padding-block:30px;scroll-margin-top:0}
+.steps{list-style:none;margin:16px 0 0;padding:0;max-width:34em}.steps li{display:grid;grid-template-columns:40px 1fr;align-items:baseline;padding:9px 0;font-size:18px;line-height:1.4}
+.steps li b{font:400 32px/1 Instrument,Georgia,serif;color:var(--wine)}
+body.read header,body.read .how{display:none}
 .two-up{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:760px;margin-top:14px}
 .slot{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;aspect-ratio:56/74;border-radius:10px;background:var(--soft);box-shadow:inset 0 0 0 2px var(--gold);cursor:pointer;overflow:hidden;text-align:center;padding:12px}
 .slot input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
 .slot:focus-within{outline:3px solid #1557C0;outline-offset:3px}
-.slot svg{position:absolute;top:7%;left:12%;width:76%;height:56%}
+.slot svg{position:relative;width:62px;height:62px;margin-bottom:12px;color:var(--wine)}.slot.full svg{display:none}
+.slot:not(.full){aspect-ratio:1/1;justify-content:center}
 .slot img,.slot canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .slot b{position:relative;font:400 27px/1 Instrument,Georgia,serif;color:var(--wine)}
 .slot span{position:relative;font-size:15px;margin-top:5px}
@@ -45,7 +52,7 @@ header h1{font-size:clamp(44px,12vw,76px);line-height:.95;letter-spacing:-.02em}
 .slot.full::after{content:attr(data-done);position:relative;background:#fff;color:var(--ink);font-size:15px;font-weight:600;border-radius:6px;padding:5px 11px}
 #msg{margin-top:18px;max-width:640px;background:#FDE9EE;color:var(--ink);border-radius:8px;padding:14px 16px}
 #busy{margin-top:18px;max-width:640px}#busy i{display:block;height:8px;border-radius:4px;background:var(--soft);overflow:hidden;margin-top:9px}#busy i::before{content:"";display:block;height:100%;width:var(--p,4%);background:var(--green);transition:width .3s}
-.small{font-size:15px;color:#6b4a55;max-width:40em}
+.small{font-size:15px;color:#6a5a43;max-width:40em}
 .type{background:var(--gold);padding-block:30px 32px}
 .type h2{font-size:clamp(46px,13vw,92px);line-height:.94}.type p{font-size:20px;margin-top:12px;max-width:32em}
 .rep{padding-block:32px 26px}.rep+.rep{border-top:2px solid var(--wine)}
@@ -60,13 +67,17 @@ header h1{font-size:clamp(44px,12vw,76px);line-height:.95;letter-spacing:-.02em}
 footer{padding-block:18px 32px}footer .name{font:400 27px/1.2 Instrument,Georgia,serif;color:var(--wine);margin-bottom:6px}
 main:has(#out:not([hidden]))+footer .name{display:none}
 </style>
-<header><div class="w"><h1>The Hand Mystery</h1></div></header>
+<header><div class="w"><h1>The Hand Mystery</h1>
+ <p class="tag">Your hands have a story. Take two pictures and read yours.</p>
+ <img src="hand.webp" width="864" height="790" alt="An open palm with its heart, head, life and fate lines marked in gold">
+ <a class="btn go" href="#start">Read my hands</a></div></header>
 <main>
 <section id="start"><div class="w">
- <p>Open your palm in daylight and take two pictures.</p>
+ <div class="how"><h2>What you will do</h2>
+ <ol class="steps"><li><b>1</b>Take a picture of your right palm, in daylight.</li><li><b>2</b>Take a picture of your left palm.</li><li><b>3</b>Read your report: who you are, your life and your 2027.</li></ol></div>
  <div class="two-up">
-  <label class="slot" id="sR" data-done="Right hand"><b>1. Right hand</b><span>Take picture</span><input type="file" accept="image/*" capture="environment" id="fR" aria-label="Take a picture of your right palm"></label>
-  <label class="slot" id="sL" data-done="Left hand"><b>2. Left hand</b><span>Take picture</span><input type="file" accept="image/*" capture="environment" id="fL" aria-label="Take a picture of your left palm"></label>
+  <label class="slot" id="sR" data-done="Right hand"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" aria-hidden="true"><path d="M6 15h8l4-6h12l4 6h8v24H6z"/><circle cx="24" cy="26" r="8"/></svg><b>Right hand</b><span>Take picture</span><input type="file" accept="image/*" capture="environment" id="fR" aria-label="Take a picture of your right palm"></label>
+  <label class="slot" id="sL" data-done="Left hand"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" aria-hidden="true"><path d="M6 15h8l4-6h12l4 6h8v24H6z"/><circle cx="24" cy="26" r="8"/></svg><b>Left hand</b><span>Take picture</span><input type="file" accept="image/*" capture="environment" id="fL" aria-label="Take a picture of your left palm"></label>
  </div>
  <div id="busy" hidden role="status"><span id="busyT">Getting ready</span><i></i></div>
  <div id="msg" hidden role="alert"></div>
