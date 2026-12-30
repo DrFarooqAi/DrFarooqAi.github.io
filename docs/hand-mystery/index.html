@@ -63,6 +63,9 @@ body.read header,body.read .how{display:none}
 .year{background:var(--soft);padding-block:32px 36px}#yText{font-size:21px;line-height:1.45;max-width:32em;margin-top:12px}
 #tName:focus{outline:none}
 #year{margin-top:12px}#year .r{border-color:#e6cf9a}
+.rate{padding-block:32px 36px}.rate p{font-size:18px;margin-top:10px}.score{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;max-width:480px;margin-top:16px}
+.score button{min-height:60px;border:0;border-radius:8px;background:var(--soft);box-shadow:inset 0 0 0 2px var(--gold);color:var(--wine);font:400 32px/1 Instrument,Georgia,serif;cursor:pointer}.score button[aria-pressed=true]{background:var(--wine);color:#fff;box-shadow:none}
+.ends{display:flex;justify-content:space-between;max-width:480px;font-size:15px;margin-top:7px}.rate .mine{font-weight:600;margin-top:20px;user-select:all;-webkit-user-select:all}.rate .btn{margin-top:14px;background:var(--wine)}
 .by{background:var(--gold);padding-block:32px 36px}.by p{font-size:18px;line-height:1.55;margin-top:12px}
 footer{padding-block:18px 32px}footer .name{font:400 27px/1.2 Instrument,Georgia,serif;color:var(--wine);margin-bottom:6px}
 main:has(#out:not([hidden]))+footer .name{display:none}
@@ -89,6 +92,10 @@ main:has(#out:not([hidden]))+footer .name{display:none}
   <section class="rep" aria-labelledby="hL"><h2 id="hL">Your life</h2><div id="life"></div></section>
  </div>
  <div class="year"><div class="w"><h2>Your 2027</h2><p id="yText"></p><div id="year"></div></div></div>
+ <div class="rate"><div class="w"><h2>How true was it?</h2><p>Give it a score from 1 to 5.</p>
+  <div class="score" id="score" role="group" aria-label="Score from 1 to 5"></div>
+  <div class="ends"><span>Not me at all</span><span>That is me</span></div>
+  <div id="said" role="status" hidden><p class="mine" id="mine"></p><p id="how"></p><a class="btn" id="post" target="_blank" rel="noopener" hidden>Open the post</a></div></div></div>
  <div class="by"><div class="w"><h2>Dr. Muhammad Farooq</h2>
   <p>MSc, Artificial Intelligence in Healthcare (Germany)<br>MBBS<br>CPHQ<br>Member, American Board of AI in Medicine</p></div></div>
 </section>

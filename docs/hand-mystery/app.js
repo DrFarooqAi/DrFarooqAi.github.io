@@ -51,5 +51,10 @@ function plate(cv,h,left){const x=cv.getContext('2d'),W=560,H=740,s=.94,ox=34,oy
 function trace(k,h){const s=$('s'+k),c=el('canvas');c.width=560;c.height=740;s.querySelectorAll('img,canvas').forEach(x=>x.remove());s.insertBefore(c,s.querySelector('b'));plate(c,h,k==='L')}
 function show(l,r){l.side='left';r.side='right';const R=READING.read(l,r);trace('L',l);trace('R',r);
  $('tName').textContent=R.name;$('tLine').textContent=R.sum;$('who').replaceChildren(...R.who.map(row));$('life').replaceChildren(...R.life.map(row));$('yText').textContent=R.year;$('year').replaceChildren(...R.months.map(row));
- $('out').hidden=false;document.body.classList.add('read');$('start').scrollIntoView({behavior:RM?'auto':'smooth'});$('tName').focus({preventScroll:true})}
+ score();$('out').hidden=false;document.body.classList.add('read');$('start').scrollIntoView({behavior:RM?'auto':'smooth'});$('tName').focus({preventScroll:true})}
+/* ---- the score: copied as a comment, nothing is sent anywhere ---- */
+const POST=''; // put the link of the LinkedIn post here, and a button to it appears
+function score(){$('said').hidden=true;$('score').replaceChildren(...[1,2,3,4,5].map(n=>{const b=el('button','',n);b.type='button';b.setAttribute('aria-label',n+' out of 5');b.setAttribute('aria-pressed','false');
+ b.onclick=async()=>{for(const y of $('score').children)y.setAttribute('aria-pressed',y===b);const t=`I give The Hand Mystery ${n} out of 5.`;$('mine').textContent=t;let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch{}
+  $('how').textContent=(ok?'This is copied. Paste it':'Copy this line and put it')+' in the comments of my LinkedIn post, and add a joke if you like.';if(POST){$('post').href=POST;$('post').hidden=false}$('said').hidden=false};return b}))}
 if('serviceWorker'in navigator&&self===top&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});

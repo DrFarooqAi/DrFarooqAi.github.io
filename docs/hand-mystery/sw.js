@@ -1,5 +1,5 @@
 // Change the number when you update the page, so phones fetch the new version.
-const V='hand-mystery-10',SHELL=['./','index.html','palm.js','reading.js','app.js','manifest.webmanifest','icon-192.png','hand.webp','icon-512.png','vendor/serif.woff2','vendor/sans400.woff2','vendor/sans600.woff2'];
+const V='hand-mystery-11',SHELL=['./','index.html','palm.js','reading.js','app.js','manifest.webmanifest','icon-192.png','hand.webp','icon-512.png','vendor/serif.woff2','vendor/sans400.woff2','vendor/sans600.woff2'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('hand-mystery-')&&n!==V).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 // The page itself: newest first, saved copy when offline. The big hand reader: saved copy first.
