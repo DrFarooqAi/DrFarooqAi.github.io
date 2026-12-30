@@ -44,7 +44,7 @@ const photo={L:null,R:null};let detector=null,loading=null;
 async function toCanvas(file){const u=URL.createObjectURL(file),i=new Image();i.src=u;try{await i.decode()}catch{URL.revokeObjectURL(u);throw Error('open')}
  const s=Math.min(1,1700/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*s);c.height=Math.round(i.naturalHeight*s);c.getContext('2d',{willReadFrequently:true}).drawImage(i,0,0,c.width,c.height);return{c,u}}
 function ready(){const b=$('go'),n=!!photo.L+!!photo.R;b.disabled=n<2;b.textContent=n<2?(n?'Add one more photo':'Add both photos to start'):'Read my hands'}
-for(const k of['L','R'])$('f'+k).addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;$('msg').hidden=true;
+for(const k of['L','R'])for(const b of['f','g'])$(b+k).addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;$('msg').hidden=true;
  try{const p=await toCanvas(f);if(photo[k])URL.revokeObjectURL(photo[k].u);photo[k]=p;const s=$('s'+k);s.querySelector('img')?.remove();const im=new Image();im.src=p.u;im.alt='';s.insertBefore(im,s.querySelector('b'));s.classList.add('full');load().catch(()=>{})}
  catch{say('This file could not be opened. Choose a JPG or PNG photo.')}e.target.value='';ready()});
 function say(t){$('msg').textContent=t;$('msg').hidden=false;$('msg').scrollIntoView({block:'center',behavior:RM?'auto':'smooth'})}

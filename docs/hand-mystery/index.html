@@ -52,7 +52,8 @@ p{margin:0}
 .two-up{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:640px;margin-top:24px}
 .slot{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;aspect-ratio:3/4;border-radius:10px;background:var(--soft);box-shadow:inset 0 0 0 2px var(--gold);cursor:pointer;overflow:hidden;text-align:center;padding:12px}
 .slot input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
-.slot:focus-within{outline:3px solid #1557C0;outline-offset:3px}
+.gal{position:relative;display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:8px;border-radius:8px;box-shadow:inset 0 0 0 2px var(--wine);color:var(--wine);font-weight:600;font-size:16px;cursor:pointer;overflow:hidden}.gal input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.gal:focus-within,.slot:focus-within{outline:3px solid #1557C0;outline-offset:3px}
 .slot svg{position:absolute;top:7%;left:12%;width:76%;height:56%}
 .slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .slot b{position:relative;font:400 27px/1 Instrument,Georgia,serif;color:var(--wine)}
@@ -72,8 +73,10 @@ fieldset{border:0;margin:0;padding:0}.pick{display:flex;flex-wrap:wrap;align-ite
  <h2>Show me both palms</h2>
  <p class="lead">The hand you write with shows what you made of yourself. The other hand shows what you were born with.</p>
  <div class="two-up">
-  <label class="slot" id="sL" data-done="Tap to change"><b>Left palm</b><span>Add a photo</span><input type="file" accept="image/*" id="fL" aria-label="Photo of your left palm"></label>
-  <label class="slot" id="sR" data-done="Tap to change"><b>Right palm</b><span>Add a photo</span><input type="file" accept="image/*" id="fR" aria-label="Photo of your right palm"></label>
+  <div><label class="slot" id="sL" data-done="Tap to retake"><b>Left palm</b><span>Open camera</span><input type="file" accept="image/*" capture="environment" id="fL" aria-label="Take a photo of your left palm"></label>
+  <label class="gal">From gallery<input type="file" accept="image/*" id="gL" aria-label="Choose a photo of your left palm from the gallery"></label></div>
+  <div><label class="slot" id="sR" data-done="Tap to retake"><b>Right palm</b><span>Open camera</span><input type="file" accept="image/*" capture="environment" id="fR" aria-label="Take a photo of your right palm"></label>
+  <label class="gal">From gallery<input type="file" accept="image/*" id="gR" aria-label="Choose a photo of your right palm from the gallery"></label></div>
  </div>
  <fieldset class="pick" id="write"><legend>I write with my</legend><label><input type="radio" name="w" value="R" id="wR" checked><span>Right hand</span></label><label><input type="radio" name="w" value="L" id="wL"><span>Left hand</span></label></fieldset>
  <ul class="tips"><li>Use daylight, with no flash.</li><li>Open your hand and keep it flat.</li><li>Show the whole hand, from wrist to fingertips.</li></ul>
